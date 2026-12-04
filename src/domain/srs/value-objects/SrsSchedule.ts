@@ -88,6 +88,36 @@ export class SrsSchedule {
 		);
 	}
 
+	/**
+	 * The same card, asked at another time. With `soften`, a graduated card
+	 * scheduled further out than a fresh graduate is brought back to that
+	 * interval, so the next correct answer re-proves it from there instead of
+	 * multiplying a pre-break interval. A card still in learning keeps its
+	 * step.
+	 */
+	deferred(dueDate: string, soften: boolean): SrsSchedule {
+		const interval =
+			soften && !this.isInLearning
+				? Math.min(this.interval, GRADUATING_INTERVAL_MINUTES)
+				: this.interval;
+		return new SrsSchedule(
+			this.easeFactor,
+			interval,
+			this.repetitions,
+			this.learningStep,
+			dueDate,
+			this.lastReviewDate,
+			this.lapseCount,
+			this.learningSteps,
+			this.relearningSteps,
+		);
+	}
+
+	/** This card's step ladders, with a previously saved schedule on them. */
+	restored(data: SrsDataDTO): SrsSchedule {
+		return SrsSchedule.fromDTO(data, this.learningSteps, this.relearningSteps);
+	}
+
 	overrideStage(targetStage: SrsStage, now?: string): SrsSchedule {
 		const currentTime = now ?? new Date().toISOString();
 

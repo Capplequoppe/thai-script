@@ -30,6 +30,7 @@
  * Test files still need their own `// @vitest-environment jsdom` docblock —
  * the pragma only works in the test file itself.
  */
+
 import { cleanup, type RenderResult, render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router";
@@ -65,6 +66,11 @@ import { GrammarReviewCard } from "../../domain/grammar/entities/GrammarReviewCa
 import { GrammarService } from "../../domain/grammar/services/GrammarLessonService";
 import type { GrammarEntry } from "../../domain/grammar/types";
 import type { ConversationPracticePort } from "../../domain/ports/ConversationPracticePort";
+import { courseOrderFor } from "../../domain/recovery/courseOrder";
+import {
+	RecoveryService,
+	type RecoverySnapshot,
+} from "../../domain/recovery/RecoveryService";
 import { ScriptPropertyCard } from "../../domain/script/entities/ScriptPropertyCard";
 import { LearningService } from "../../domain/script/services/ScriptLessonService";
 import sentenceData from "../../domain/sentence/data/sentences.json";
@@ -944,6 +950,14 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 		),
 		data: new ManageDataUseCase(stateRepo),
 		items: new ManageItemsUseCase(cardRepo),
+		recovery: new RecoveryService(
+			cardRepo,
+			new InMemoryJsonStore<RecoverySnapshot | null>(),
+			courseOrderFor(
+				vocabularyData as VocabEntry[],
+				grammarData as unknown as GrammarEntry[],
+			),
+		),
 		vocab: vocabularyService,
 		conversationPractice: new StubConversationPracticePort(),
 		sentence: sentenceService,

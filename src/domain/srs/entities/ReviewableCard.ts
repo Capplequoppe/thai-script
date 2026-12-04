@@ -1,6 +1,6 @@
 import type { CardPool } from "../../shared/CardPool";
 import type { RecallRating } from "../value-objects/RecallRating";
-import type { SrsSchedule } from "../value-objects/SrsSchedule";
+import type { SrsDataDTO, SrsSchedule } from "../value-objects/SrsSchedule";
 import type { SrsStage } from "../value-objects/SrsStage";
 
 export abstract class ReviewableCard {
@@ -43,6 +43,15 @@ export abstract class ReviewableCard {
 
 	overrideStage(targetStage: SrsStage, now?: string): void {
 		this._schedule = this._schedule.overrideStage(targetStage, now);
+	}
+
+	/** Moves the next review without recording one; see `SrsSchedule.deferred`. */
+	defer(dueDate: string, soften: boolean): void {
+		this._schedule = this._schedule.deferred(dueDate, soften);
+	}
+
+	restoreSchedule(data: SrsDataDTO): void {
+		this._schedule = this._schedule.restored(data);
 	}
 
 	abstract get pool(): CardPool;

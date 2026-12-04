@@ -13,6 +13,10 @@ import { SrsStage } from "../../domain/srs/value-objects/SrsStage";
 import { ClassBadge } from "../components/atoms/ClassBadge";
 import { CardPager } from "../components/molecules/CardPager";
 import {
+	MnemonicStory,
+	type StorySubject,
+} from "../components/organisms/MnemonicStory";
+import {
 	type ItemCard,
 	StageOverrideSheet,
 } from "../components/organisms/StageOverrideSheet";
@@ -209,6 +213,20 @@ export function LearnedItemsPage() {
 		if (tab !== "toneRules" || selectedIdx === null) return null;
 		return toneRules[selectedIdx] ?? null;
 	}, [tab, selectedIdx, toneRules]);
+
+	const storySubject = useMemo((): StorySubject | null => {
+		if (selectedToneRule) return { kind: "toneRule", id: selectedToneRule.id };
+		if (selectedIdx === null) return null;
+		const consonant = tab === "consonants" ? consonants[selectedIdx] : null;
+		if (consonant) {
+			const { character, audioUrl } = consonant;
+			return { kind: "consonant", character, audioUrl };
+		}
+		const vowel = tab === "vowels" ? vowels[selectedIdx] : null;
+		if (vowel) return { kind: "vowel", character: vowel.character };
+		const mark = tab === "toneMarks" ? toneMarks[selectedIdx] : null;
+		return mark ? { kind: "toneMark", name: mark.name } : null;
+	}, [tab, selectedIdx, selectedToneRule, consonants, vowels, toneMarks]);
 
 	// The list the open detail card pages through: the active tab's own array,
 	// in the order the grid shows it. Paging deliberately stops at the ends of
@@ -412,6 +430,7 @@ export function LearnedItemsPage() {
 							<ToneRuleCard description={toneRules[selectedIdx].description} />
 						)}
 					</CardPager>
+					{storySubject && <MnemonicStory subject={storySubject} />}
 					{(selectedSymbol || selectedToneRule) && (
 						<>
 							<button
@@ -603,6 +622,14 @@ export function LearnedItemsPage() {
 
 			{tab === "videos" && selectedIdx === null && (
 				<div className="space-y-3">
+					<button
+						type="button"
+						onClick={() => navigate("/videos")}
+						className="text-sm hover:underline"
+						style={{ color: "var(--color-primary)" }}
+					>
+						All original videos &rarr;
+					</button>
 					{videos.map((lesson, i) => (
 						<button
 							type="button"

@@ -28,6 +28,8 @@ interface Props {
 	 * learner sees for the first time either way.
 	 */
 	suppressVideo?: boolean;
+	/** What the last slide's button does, in words. Default "Start Quiz". */
+	finishLabel?: string;
 	onComplete: () => void;
 }
 
@@ -82,6 +84,7 @@ export function LessonIntro({
 	summary,
 	content,
 	suppressVideo,
+	finishLabel = "Start Quiz",
 	onComplete,
 }: Props) {
 	// A deck lesson stages two phases: the deck itself (which owns its own
@@ -239,7 +242,7 @@ export function LessonIntro({
 					</Button>
 				)}
 				<Button onClick={advance} className="flex-1 py-3 h-auto rounded-xl">
-					{isLast ? "Start Quiz" : "Next"}
+					{isLast ? finishLabel : "Next"}
 				</Button>
 			</div>
 		</div>

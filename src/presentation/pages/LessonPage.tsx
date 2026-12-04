@@ -12,9 +12,9 @@ import {
 } from "@/presentation/components/ui/dialog";
 import { Progress } from "@/presentation/components/ui/progress";
 import { resolveLessonContent } from "../../domain/script/data/lessonContent";
-import { getLessonFormat } from "../../infrastructure/settings/LessonFormatSettings";
 import { lessonEntryByPosition } from "../../domain/script/data/lessonSequence";
 import type { PropertyCard } from "../../domain/shared/types";
+import { getLessonFormat } from "../../infrastructure/settings/LessonFormatSettings";
 import { SectionHeader } from "../components/atoms/SectionHeader";
 import { SessionStatGrid } from "../components/molecules/SessionStatGrid";
 import { AchievementBadge } from "../components/organisms/AchievementBadge";
@@ -117,7 +117,24 @@ export function LessonPage() {
 		);
 	}
 
+	// A finished lesson can be watched again; there is nothing to start.
+	const revisiting =
+		phase === "intro" && lesson.getCompletedScriptLessons().includes(num);
+	const nothingToQuiz = [
+		summary.consonants,
+		summary.vowels,
+		summary.toneMarks,
+		summary.rareVowels,
+		summary.numerals,
+		summary.toneRules,
+	].every((items) => items.length === 0);
+
 	const handleIntroComplete = () => {
+		if (revisiting) {
+			if (window.history.state?.idx > 0) navigate(-1);
+			else navigate("/");
+			return;
+		}
 		try {
 			const result = lesson.startScript(num);
 			if (!result) {
@@ -127,8 +144,15 @@ export function LessonPage() {
 				return;
 			}
 			setCards(result.cards);
+			// A lesson that teaches no symbol has nothing to quiz, and the quiz
+			// finishing is otherwise the only thing that completes a lesson —
+			// `useSessionFlow` never reads zero cards as complete. Without this
+			// the learner is left on lesson 1 for good.
+			if (result.cards.length === 0) {
+				lesson.completeScript(num);
+				setPhase("complete");
+			} else setPhase("quiz");
 			refresh();
-			setPhase("quiz");
 		} catch (e) {
 			setBlockedMessage((e as Error).message);
 		}
@@ -149,7 +173,31 @@ export function LessonPage() {
 				>
 					{summary.focus}
 				</p>
+				{revisiting && (
+					<p className="text-sm mb-4">
+						Revisiting a finished lesson. Your reviews stay as they are.
+					</p>
+				)}
+				{getLessonFormat() === "video" &&
+					contentResolution.content.kind === "deck" && (
+						<p
+							className="text-sm mb-4"
+							style={{ color: "var(--color-text-muted)" }}
+						>
+							No video was made for this lesson, so this is the new format.{" "}
+							<button
+								type="button"
+								className="underline"
+								onClick={() => navigate("/videos")}
+							>
+								Video library
+							</button>
+						</p>
+					)}
 				<LessonIntro
+					finishLabel={
+						revisiting ? "Done" : nothingToQuiz ? "Finish lesson" : undefined
+					}
 					summary={summary}
 					content={contentResolution.content}
 					onComplete={handleIntroComplete}
@@ -254,16 +302,20 @@ export function LessonPage() {
 					className="text-sm mt-1"
 					style={{ color: "var(--color-text-muted)" }}
 				>
-					{accuracy.percentage}% accuracy
+					{totalCardsCount > 0
+						? `${accuracy.percentage}% accuracy`
+						: "Nothing to quiz in this one — it is done."}
 				</p>
 			</div>
 
-			<SessionStatGrid
-				totalLabel="Cards"
-				total={totalCardsCount}
-				correct={flow.correct}
-				accuracy={accuracy.percentage}
-			/>
+			{totalCardsCount > 0 && (
+				<SessionStatGrid
+					totalLabel="Cards"
+					total={totalCardsCount}
+					correct={flow.correct}
+					accuracy={accuracy.percentage}
+				/>
+			)}
 
 			{newAchievements.length > 0 && (
 				<Card className="p-4">

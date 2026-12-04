@@ -23,6 +23,12 @@ import grammarData from "../../domain/grammar/data/grammar.json";
 import { GrammarService } from "../../domain/grammar/services/GrammarLessonService";
 import type { GrammarEntry } from "../../domain/grammar/types";
 import type { ConversationPracticePort } from "../../domain/ports/ConversationPracticePort";
+import { courseOrderFor } from "../../domain/recovery/courseOrder";
+import {
+	isRecoverySnapshot,
+	RecoveryService,
+	type RecoverySnapshot,
+} from "../../domain/recovery/RecoveryService";
 import { LearningService } from "../../domain/script/services/ScriptLessonService";
 import sentenceData from "../../domain/sentence/data/sentences.json";
 import { SentenceCoverageSelector } from "../../domain/sentence/services/SentenceCoverageSelector";
@@ -124,6 +130,19 @@ const dashboardUseCase = new QueryDashboardUseCase(
 );
 const dataUseCase = new ManageDataUseCase(stateRepo);
 const itemsUseCase = new ManageItemsUseCase(cardRepo);
+// The undo copy of a comeback plan, under its own key so it is never part of
+// an exported progress file.
+const recoveryService = new RecoveryService(
+	cardRepo,
+	new LocalStorageJsonStore<RecoverySnapshot | null>(
+		"thai-recovery-snapshot",
+		isRecoverySnapshot,
+	),
+	courseOrderFor(
+		vocabularyData as VocabEntry[],
+		grammarData as unknown as GrammarEntry[],
+	),
+);
 // Game history lives under its own localStorage key, never inside
 // `thai-srs-state` — a practice log must survive an SRS reset (CONTEXT.md).
 const gameHistoryRepo = new StorageGameHistoryRepository(
@@ -169,6 +188,7 @@ export interface AppContextValue {
 	dashboard: QueryDashboardUseCase;
 	data: ManageDataUseCase;
 	items: ManageItemsUseCase;
+	recovery: RecoveryService;
 	vocab: VocabularyService;
 	sentence: SentenceService;
 	game: PlayGameUseCase;
@@ -223,6 +243,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 			dashboard: dashboardUseCase,
 			data: dataUseCase,
 			items: itemsUseCase,
+			recovery: recoveryService,
 			vocab: vocabularyService,
 			sentence: sentenceService,
 			game: gameUseCase,

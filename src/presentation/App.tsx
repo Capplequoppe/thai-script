@@ -14,10 +14,12 @@ import { LessonPage } from "./pages/LessonPage";
 import { MemoryPalacePage } from "./pages/MemoryPalacePage";
 import { OrientationPage } from "./pages/OrientationPage";
 import { ProgressPage } from "./pages/ProgressPage";
+import { RecoveryPage } from "./pages/RecoveryPage";
 import { ReviewPage } from "./pages/ReviewPage";
 import { SentencePage } from "./pages/SentencePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { StageItemsPage } from "./pages/StageItemsPage";
+import { VideoLibraryPage } from "./pages/VideoLibraryPage";
 import { VocabularyPage } from "./pages/VocabularyPage";
 
 /**
@@ -59,6 +61,8 @@ export function App() {
 						<Route path="/progress" element={<ProgressPage />} />
 						<Route path="/progress/:stage" element={<StageItemsPage />} />
 						<Route path="/settings" element={<SettingsPage />} />
+						<Route path="/recovery" element={<RecoveryPage />} />
+						<Route path="/videos" element={<VideoLibraryPage />} />
 						<Route path="/vocabulary" element={<VocabularyPage />} />
 						<Route path="/grammar" element={<GrammarPage />} />
 						<Route path="/sentences" element={<SentencePage />} />

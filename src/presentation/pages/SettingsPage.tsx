@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Button } from "@/presentation/components/ui/button";
+import { videoLessonPositions } from "../../domain/script/data/videoLibrary";
 import {
 	MAX_REVIEW_BATCH_SIZE,
 	MIN_REVIEW_BATCH_SIZE,
@@ -20,6 +21,7 @@ import {
 import { clearOrientationSeen } from "../../infrastructure/settings/OrientationSettings";
 import { ConfirmDialog } from "../components/molecules/ConfirmDialog";
 import { useApp } from "../hooks/useApp";
+import { downloadProgress } from "../utils/downloadProgress";
 
 const MIN_APPRENTICE_LIMIT = 1;
 const MAX_APPRENTICE_LIMIT = 500;
@@ -163,15 +165,7 @@ export function SettingsPage() {
 	}
 
 	function handleExport() {
-		const json = data.exportData();
-		const date = new Date().toISOString().slice(0, 10);
-		const blob = new Blob([json], { type: "application/json" });
-		const url = URL.createObjectURL(blob);
-		const a = document.createElement("a");
-		a.href = url;
-		a.download = `thai-script-progress-${date}.json`;
-		a.click();
-		URL.revokeObjectURL(url);
+		downloadProgress(data.exportData());
 	}
 
 	function handleImport() {
@@ -212,6 +206,7 @@ export function SettingsPage() {
 					Lesson Material
 				</h2>
 				<p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
+					{`Videos exist for lessons ${videoLessonPositions()}; every other lesson uses the new format whichever you pick. `}
 					{lessonFormat === "deck"
 						? "Using the new in-house lessons: own illustrations, mnemonics staged by consonant class, and a question before each reveal. Beta — switch back any time."
 						: "Using the original video lessons. The new in-house lessons are available as a beta."}
@@ -227,6 +222,30 @@ export function SettingsPage() {
 					{lessonFormat === "deck"
 						? "Switch back to video lessons"
 						: "Try the new lessons (beta)"}
+				</Button>
+				<Button
+					type="button"
+					variant="link"
+					onClick={() => navigate("/videos")}
+				>
+					Watch any of the original videos
+				</Button>
+			</section>
+
+			{/* Coming back */}
+			<section className="space-y-2">
+				<h2
+					className="text-sm font-semibold"
+					style={{ color: "var(--color-text-muted)" }}
+				>
+					Coming Back After a Break
+				</h2>
+				<p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
+					Spread a pile of overdue reviews into daily doses, or revisit lessons
+					you have forgotten.
+				</p>
+				<Button type="button" onClick={() => navigate("/recovery")}>
+					Plan a comeback
 				</Button>
 			</section>
 

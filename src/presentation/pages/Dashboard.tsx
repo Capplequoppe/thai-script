@@ -60,6 +60,9 @@ function pendingCatchUpItemCount(summary: LessonSummary): number {
 	);
 }
 
+/** A pile this size is a backlog to plan, not a session to sit through. */
+const BACKLOG_THRESHOLD = 100;
+
 export function Dashboard() {
 	const { state, lesson, review, dashboard, vocab } = useApp();
 	const navigate = useNavigate();
@@ -225,6 +228,17 @@ export function Dashboard() {
 					</>
 				)}
 			</div>
+
+			{dueCount >= BACKLOG_THRESHOLD && (
+				<Button
+					type="button"
+					variant="secondary"
+					className="w-full h-auto py-3 whitespace-normal"
+					onClick={() => navigate("/recovery")}
+				>
+					Been away? Turn {dueCount} due reviews into daily doses
+				</Button>
+			)}
 
 			{/* 2. Secondary Actions — evergreen entry points. The script tile
 			    drops out entirely once the last lesson is done rather than
