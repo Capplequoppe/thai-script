@@ -13,12 +13,14 @@ import { SrsStage } from "../../domain/srs/value-objects/SrsStage";
 import { itemKeyOfCardId } from "../../domain/study/itemKey";
 import { ClassBadge } from "../components/atoms/ClassBadge";
 import { CardPager } from "../components/molecules/CardPager";
+import { StageBadge } from "../components/molecules/StageBadge";
 import { ItemTools } from "../components/organisms/ItemTools";
 import {
 	MnemonicStory,
 	type StorySubject,
 } from "../components/organisms/MnemonicStory";
 import {
+	combinedStage,
 	type ItemCard,
 	StageOverrideSheet,
 } from "../components/organisms/StageOverrideSheet";
@@ -143,7 +145,7 @@ export function propertyLabel(property: string): string {
 }
 
 export function LearnedItemsPage() {
-	const { state, lesson, items, refresh } = useApp();
+	const { state, lesson, items, drill, refresh } = useApp();
 	const [tab, setTab] = useState<Tab>("consonants");
 	const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 	const [overrideOpen, setOverrideOpen] = useState(false);
@@ -261,11 +263,17 @@ export function LearnedItemsPage() {
 						card.srs.learningStep,
 						card.srs.interval,
 					),
+					nextReviewDate: card.srs.nextReviewDate,
 				}));
 		}
 		if (!selectedSymbol) return [];
 		return Object.values(state.cards)
-			.filter((card) => card.symbolCharacter === selectedSymbol.character)
+			.filter(
+				// By item too: listening cards carry no `symbolCharacter`.
+				(card) =>
+					card.symbolCharacter === selectedSymbol.character ||
+					itemKeyOfCardId(card.id) === `script:${selectedSymbol.character}`,
+			)
 			.map((card) => ({
 				id: card.id,
 				pool: "script" as const,
@@ -274,6 +282,7 @@ export function LearnedItemsPage() {
 					card.srs.learningStep,
 					card.srs.interval,
 				),
+				nextReviewDate: card.srs.nextReviewDate,
 			}));
 	}, [selectedSymbol, selectedToneRule, state.cards]);
 
@@ -405,6 +414,11 @@ export function LearnedItemsPage() {
 					>
 						← Back to list
 					</button>
+					{overrideCards.length > 0 && (
+						<div className="flex justify-center mb-3">
+							<StageBadge stage={combinedStage(overrideCards).name} />
+						</div>
+					)}
 					<CardPager
 						index={selectedIdx}
 						total={tabItems.length}
@@ -465,6 +479,11 @@ export function LearnedItemsPage() {
 								cards={overrideCards}
 								onOverride={(id, pool, stage) => {
 									items.overrideCardStage(id, pool, stage);
+									drill.endIfBurned(itemKeyOfCardId(id));
+									refresh();
+								}}
+								onSchedule={(id, pool, minutes) => {
+									items.scheduleCard(id, pool, minutes);
 									refresh();
 								}}
 							/>

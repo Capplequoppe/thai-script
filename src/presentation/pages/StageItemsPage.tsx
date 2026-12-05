@@ -4,6 +4,7 @@ import type { GrammarCard } from "../../domain/grammar/types";
 import type { SentenceProperty } from "../../domain/sentence/types";
 import type { CardPool } from "../../domain/shared/CardPool";
 import { SrsStage } from "../../domain/srs/value-objects/SrsStage";
+import { itemKeyOfCardId, itemOfKey } from "../../domain/study/itemKey";
 import type { VocabProperty } from "../../domain/vocabulary/types";
 import { SectionHeader } from "../components/atoms/SectionHeader";
 import { StageBadge } from "../components/molecules/StageBadge";
@@ -53,7 +54,11 @@ function propertyLabelForPool(pool: CardPool, property: string): string {
 interface StageCard {
 	id: string;
 	property: string;
-	srs: { learningStep: number | null; interval: number };
+	srs: {
+		learningStep: number | null;
+		interval: number;
+		nextReviewDate: string;
+	};
 }
 
 interface StageItem {
@@ -78,7 +83,7 @@ function representativeStage(cards: StageCard[]): SrsStage {
 }
 
 export function StageItemsPage() {
-	const { state, lesson, vocab, items, refresh } = useApp();
+	const { state, lesson, vocab, items, drill, refresh } = useApp();
 	const navigate = useNavigate();
 	const { stage } = useParams<{ stage: string }>();
 	const [selected, setSelected] = useState<{
@@ -102,17 +107,20 @@ export function StageItemsPage() {
 		}
 		const groups = new Map<string, StageItem>();
 		for (const card of Object.values(state.cards)) {
-			const existing = groups.get(card.symbolCharacter);
+			// By item, not `symbolCharacter`: listening cards carry none.
+			const key = card.symbolCharacter || itemOfKey(itemKeyOfCardId(card.id));
+			const existing = groups.get(key);
 			if (existing) {
 				existing.cards.push(card);
 				continue;
 			}
-			groups.set(card.symbolCharacter, {
-				key: card.symbolCharacter,
+			const isToneRule = key.startsWith("tone-");
+			groups.set(key, {
+				key,
 				pool: "script",
-				label: card.symbolCharacter,
-				sub: labels.get(card.symbolCharacter),
-				isThai: true,
+				label: isToneRule ? card.question : key,
+				sub: isToneRule ? "Tone rule" : labels.get(key),
+				isThai: !isToneRule,
 				cards: [card],
 			});
 		}
@@ -124,16 +132,18 @@ export function StageItemsPage() {
 		const labels = new Map(entries.map((e) => [e.thai, e.english]));
 		const groups = new Map<string, StageItem>();
 		for (const card of Object.values(state.vocabCards)) {
-			const existing = groups.get(card.promptWord);
+			// By item, not `promptWord`: that is English on some cards.
+			const thai = itemOfKey(itemKeyOfCardId(card.id));
+			const existing = groups.get(thai);
 			if (existing) {
 				existing.cards.push(card);
 				continue;
 			}
-			groups.set(card.promptWord, {
-				key: card.promptWord,
+			groups.set(thai, {
+				key: thai,
 				pool: "vocab",
-				label: card.promptWord,
-				sub: labels.get(card.promptWord),
+				label: thai,
+				sub: labels.get(thai),
 				isThai: true,
 				cards: [card],
 			});
@@ -220,6 +230,7 @@ export function StageItemsPage() {
 				card.srs.learningStep,
 				card.srs.interval,
 			),
+			nextReviewDate: card.srs.nextReviewDate,
 		}));
 	}, [selectedItem]);
 
@@ -254,7 +265,7 @@ export function StageItemsPage() {
 
 			<div className="flex items-center gap-3">
 				<h1 className="text-2xl font-bold">{stage}</h1>
-				<StageBadge stage={stage} />
+				{!selectedItem && <StageBadge stage={stage} />}
 				{!selectedItem && (
 					<span
 						className="text-sm"
@@ -338,6 +349,11 @@ export function StageItemsPage() {
 						>
 							{POOL_TITLES[selectedItem.pool]}
 						</div>
+						{/* The item's stage now, which an override may have moved off this list. */}
+						<StageBadge
+							className="mt-2"
+							stage={representativeStage(selectedItem.cards).name}
+						/>
 					</div>
 					<button
 						type="button"
@@ -360,6 +376,11 @@ export function StageItemsPage() {
 						cards={overrideCards}
 						onOverride={(id, pool, newStage) => {
 							items.overrideCardStage(id, pool, newStage);
+							drill.endIfBurned(itemKeyOfCardId(id));
+							refresh();
+						}}
+						onSchedule={(id, pool, minutes) => {
+							items.scheduleCard(id, pool, minutes);
 							refresh();
 						}}
 					/>

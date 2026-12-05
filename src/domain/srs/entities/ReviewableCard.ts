@@ -50,6 +50,11 @@ export abstract class ReviewableCard {
 		this._schedule = this._schedule.deferred(dueDate, soften);
 	}
 
+	/** Sets when it is next asked; see `SrsSchedule.rescheduled`. */
+	reschedule(dueDate: string): void {
+		this._schedule = this._schedule.rescheduled(dueDate);
+	}
+
 	restoreSchedule(data: SrsDataDTO): void {
 		this._schedule = this._schedule.restored(data);
 	}

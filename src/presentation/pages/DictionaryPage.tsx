@@ -239,6 +239,7 @@ export function DictionaryPage() {
 					card.srs.learningStep,
 					card.srs.interval,
 				),
+				nextReviewDate: card.srs.nextReviewDate,
 			}));
 	}, [selectedThai, state.vocabCards]);
 
@@ -573,6 +574,11 @@ export function DictionaryPage() {
 								cards={overrideCards}
 								onOverride={(id, pool, stage) => {
 									items.overrideCardStage(id, pool, stage);
+									drill.endIfBurned(`vocab:${selectedThai}`);
+									refresh();
+								}}
+								onSchedule={(id, pool, minutes) => {
+									items.scheduleCard(id, pool, minutes);
 									refresh();
 								}}
 							/>

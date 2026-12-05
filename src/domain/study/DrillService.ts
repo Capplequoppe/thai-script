@@ -82,6 +82,14 @@ export class DrillService {
 		}
 	}
 
+	/** Burning every card of an item retires it, drill included. */
+	endIfBurned(key: string): void {
+		const cards = this.cardsOf(this.cards, key);
+		if (cards.length > 0 && cards.every((card) => card.schedule.isBurned)) {
+			this.unflag(key);
+		}
+	}
+
 	getDrilledItems(): StudyItem[] {
 		return groupByItem(this.all(this.drills));
 	}

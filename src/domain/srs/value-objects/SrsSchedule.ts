@@ -113,6 +113,19 @@ export class SrsSchedule {
 		);
 	}
 
+	/**
+	 * Due at a time the learner picked. A burned card is never asked, so
+	 * picking a time for one brings it back just below that stage.
+	 */
+	rescheduled(dueDate: string): SrsSchedule {
+		const next = this.deferred(dueDate, false);
+		if (!next.isBurned) return next;
+		return next.restored({
+			...next.toDTO(),
+			interval: SrsStage.ENLIGHTENED_THRESHOLD - 1,
+		});
+	}
+
 	/** This card's step ladders, with a previously saved schedule on them. */
 	restored(data: SrsDataDTO): SrsSchedule {
 		return SrsSchedule.fromDTO(data, this.learningSteps, this.relearningSteps);

@@ -41,6 +41,41 @@ export interface ItemCard {
 	pool: CardPool;
 	label: string;
 	currentStage: SrsStage;
+	nextReviewDate: string;
+}
+
+const DAY = 24 * 60;
+
+/** Delays on offer, roughly logarithmic, in minutes. */
+const DELAYS: readonly { minutes: number; label: string }[] = [
+	{ minutes: 0, label: "Now" },
+	{ minutes: 10, label: "10 min" },
+	{ minutes: 20, label: "20 min" },
+	{ minutes: 30, label: "30 min" },
+	{ minutes: 60, label: "1 hour" },
+	{ minutes: 3 * 60, label: "3 hours" },
+	{ minutes: 6 * 60, label: "6 hours" },
+	{ minutes: 12 * 60, label: "12 hours" },
+	{ minutes: DAY, label: "1 day" },
+	{ minutes: 3 * DAY, label: "3 days" },
+	{ minutes: 7 * DAY, label: "1 week" },
+];
+
+/** When these cards are next asked: the earliest of those not burned. */
+function nextReviewLabel(cards: ItemCard[]): string {
+	const dates = cards
+		.filter((card) => !card.currentStage.isBurned)
+		.map((card) => new Date(card.nextReviewDate).getTime());
+	if (dates.length === 0) return "No reviews: burned";
+	const next = Math.min(...dates);
+	if (next <= Date.now()) return "Due now";
+	return new Date(next).toLocaleString(undefined, {
+		weekday: "short",
+		day: "numeric",
+		month: "short",
+		hour: "2-digit",
+		minute: "2-digit",
+	});
 }
 
 interface Props {
@@ -49,9 +84,11 @@ interface Props {
 	itemLabel: string;
 	cards: ItemCard[];
 	onOverride: (id: string, pool: CardPool, stage: SrsStage) => void;
+	onSchedule: (id: string, pool: CardPool, minutes: number) => void;
 }
 
-function combinedStage(cards: ItemCard[]): SrsStage {
+/** The stage an item is shown at: that of its furthest card. */
+export function combinedStage(cards: ItemCard[]): SrsStage {
 	if (cards.length === 0) return ALL_STAGES[0];
 	return cards.reduce((best, card) => {
 		const bestOrder = STAGE_ORDER[best.name] ?? 0;
@@ -103,6 +140,7 @@ export function StageOverrideSheet({
 	itemLabel,
 	cards,
 	onOverride,
+	onSchedule,
 }: Props) {
 	const [individualOpen, setIndividualOpen] = useState(false);
 	const current = combinedStage(cards);
@@ -116,7 +154,7 @@ export function StageOverrideSheet({
 	return (
 		<Dialog open={open} onOpenChange={(isOpen) => !isOpen && onClose()}>
 			<DialogContent
-				className="max-w-sm w-full"
+				className="max-w-sm w-full max-h-[85vh] overflow-y-auto"
 				style={{ background: "var(--color-surface)" }}
 			>
 				<DialogHeader>
@@ -157,6 +195,49 @@ export function StageOverrideSheet({
 					</div>
 				</div>
 
+				{/* Next review, for all cards */}
+				<div className="space-y-2">
+					<p
+						className="text-xs font-medium uppercase tracking-wide"
+						style={{ color: "var(--color-text-muted)" }}
+					>
+						Next review
+					</p>
+					<output
+						className="block text-sm"
+						style={{ color: "var(--color-text)" }}
+					>
+						{nextReviewLabel(cards)}
+					</output>
+					<div className="grid grid-cols-4 gap-1.5">
+						{DELAYS.map(({ minutes, label }) => (
+							<button
+								type="button"
+								key={minutes}
+								aria-label={`Next review: ${label}`}
+								onClick={() => {
+									for (const card of cards) {
+										onSchedule(card.id, card.pool, minutes);
+									}
+								}}
+								className="py-1.5 rounded-lg text-xs font-medium"
+								style={{
+									background: "var(--color-surface-2)",
+									color: "var(--color-text)",
+									border: "1px solid var(--color-border)",
+								}}
+							>
+								{label}
+							</button>
+						))}
+					</div>
+					{cards.some((card) => card.currentStage.isBurned) && (
+						<p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
+							Scheduling a burned card brings it back as Enlightened.
+						</p>
+					)}
+				</div>
+
 				{/* Individual cards section */}
 				{cards.length > 1 && (
 					<div
@@ -195,7 +276,7 @@ export function StageOverrideSheet({
 								{cards.map((card) => (
 									<div
 										key={`${card.id}-${card.pool}`}
-										className="flex items-center justify-between gap-3 px-3 py-2"
+										className="flex flex-wrap items-center justify-between gap-3 px-3 py-2"
 										style={{ background: "var(--color-surface)" }}
 									>
 										<span
@@ -203,7 +284,31 @@ export function StageOverrideSheet({
 											style={{ color: "var(--color-text)" }}
 										>
 											{card.label}
+											<span
+												className="block text-xs"
+												style={{ color: "var(--color-text-muted)" }}
+											>
+												{nextReviewLabel([card])}
+											</span>
 										</span>
+										<select
+											aria-label={`Next review for ${card.label}`}
+											value=""
+											onChange={(e) =>
+												onSchedule(card.id, card.pool, Number(e.target.value))
+											}
+											className="text-xs rounded-lg py-1"
+											style={{ background: "var(--color-surface-2)" }}
+										>
+											<option value="" disabled>
+												When
+											</option>
+											{DELAYS.map(({ minutes, label }) => (
+												<option key={minutes} value={minutes}>
+													{label}
+												</option>
+											))}
+										</select>
 										<div className="flex items-center gap-1.5 flex-shrink-0">
 											{ALL_STAGES.map((stage) => (
 												<StageChip
