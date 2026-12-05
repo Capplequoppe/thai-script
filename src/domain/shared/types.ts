@@ -1,6 +1,7 @@
 import type { GrammarCard } from "../grammar/types";
 import type { SentenceCard } from "../sentence/types";
 import type { VocabularyCard } from "../vocabulary/types";
+import type { CardPool } from "./CardPool";
 
 // --- SRS Stages ---
 
@@ -176,6 +177,20 @@ export interface PendingCatchUp {
 	cardIds: string[];
 }
 
+/** A mnemonic the learner wrote themselves. */
+export interface CustomMnemonic {
+	text: string;
+	updatedAt: string;
+}
+
+/** Persisted cards of drilled items, by pool and card id. */
+export type DrillCards = Partial<
+	Record<
+		CardPool,
+		Record<string, PropertyCard | VocabularyCard | GrammarCard | SentenceCard>
+	>
+>;
+
 export interface LearnerState {
 	/**
 	 * Positions in the declared sequence (`lessonSequence.ts`). Together with
@@ -199,6 +214,12 @@ export interface LearnerState {
 	 */
 	reviewBatchSize?: number;
 	pendingCatchUps?: PendingCatchUp[];
+	/** The learner's own mnemonics, by item key (`domain/study/itemKey.ts`). */
+	customMnemonics?: Record<string, CustomMnemonic>;
+	/** Separate schedules for drilled items; see `DrillService`. */
+	drills?: DrillCards;
+	/** Words the learner added from the dictionary: Thai → when. */
+	myWords?: Record<string, string>;
 	/**
 	 * Which identity space the lesson stores above are written in.
 	 *

@@ -18,6 +18,12 @@ import { generateVocabCards } from "./VocabCardGenerator";
 
 const BATCH_SIZE = 5;
 const RANK_WINDOW_SIZE = 50;
+/** What a word can ask before its letters and tone rules have been taught. */
+const MEANING_PROPERTIES: ReadonlySet<string> = new Set([
+	"thaiToEnglish",
+	"englishToThai",
+	"audioRecognition",
+]);
 
 export class VocabularyService {
 	constructor(
@@ -165,9 +171,7 @@ export class VocabularyService {
 		const rules = this.getMasteredToneRules();
 
 		return this.vocabulary.filter((entry) => {
-			if (learnedThaiWords.has(entry.thai)) {
-				return this.isWordMastered(entry, chars, rules);
-			}
+			if (learnedThaiWords.has(entry.thai)) return true;
 			if (entry.rank == null) return false;
 			if (maxRank == null) return false;
 			return entry.rank <= maxRank && this.isWordMastered(entry, chars, rules);
@@ -297,31 +301,64 @@ export class VocabularyService {
 	}
 
 	/**
-	 * Generate (but do not persist) cards for one specific word, bypassing
-	 * the rank-window/batch selection getNextLesson() uses. Returns null if
-	 * the word doesn't exist, isn't pullable, or the apprentice cap blocks
-	 * starting it (the same canStartLesson("vocab") check
-	 * generateLessonCards() makes — enforced here explicitly since this path
-	 * doesn't go through getNextLesson()).
+	 * The cards a word can have today: all of them once its letters and tone
+	 * rules are taught, and until then only the meaning and listening ones.
+	 * `reconcileCards` adds the rest later. A card the learner already holds is
+	 * always included, so that corrections still reach it.
 	 */
-	generateCardsForWord(thai: string): VocabularyCard[] | null {
-		if (
-			this.apprenticeService &&
-			!this.apprenticeService.canStartLesson("vocab")
-		) {
-			return null;
-		}
-
-		const entry = this.vocabulary.find((e) => e.thai === thai);
-		if (!entry || !this.isPullable(entry)) return null;
-
-		const introducedChars = this.getMasteredCharacters();
-		return generateVocabCards(
+	private cardsFor(
+		entry: VocabEntry,
+		held: ReadonlySet<string> = new Set(),
+	): VocabularyCard[] {
+		const chars = this.getMasteredCharacters();
+		const cards = generateVocabCards(
 			entry,
 			this.vocabulary,
-			introducedChars,
+			chars,
 			this.getMasteredSpecialRules(),
 		);
+		if (this.isWordMastered(entry, chars, this.getMasteredToneRules())) {
+			return cards;
+		}
+		return cards.filter(
+			(card) => MEANING_PROPERTIES.has(card.property) || held.has(card.id),
+		);
+	}
+
+	/**
+	 * Adds any word in the dictionary to review, whether or not its script has
+	 * been taught. Ignores rank order and the apprentice cap: the learner chose
+	 * this word. Returns false if it is unknown or already learned.
+	 */
+	addWord(thai: string, now: string = new Date().toISOString()): boolean {
+		const entry = this.vocabulary.find((e) => e.thai === thai);
+		if (!entry || this.getLearnedThaiWords().has(thai)) return false;
+		this.commitLessonCards(this.cardsFor(entry));
+		this.stateRepo.addMyWord(thai, now);
+		return true;
+	}
+
+	/**
+	 * Undoes `addWord`, review progress included. Only for words added that
+	 * way: one learned through a lesson is not the learner's to take out here.
+	 */
+	removeWord(thai: string): boolean {
+		if (!(thai in this.stateRepo.getMyWords())) return false;
+		for (const card of this.cardRepo.findAll("vocab")) {
+			if (VocabularyService.thaiWordFromId(card.id) === thai) {
+				this.cardRepo.remove(card.id, "vocab");
+			}
+		}
+		this.stateRepo.removeMyWord(thai);
+		return true;
+	}
+
+	/** Words added from the dictionary, newest first. */
+	getMyWords(): VocabEntry[] {
+		const added = this.stateRepo.getMyWords();
+		return this.getLearnedEntries()
+			.filter((entry) => entry.thai in added)
+			.sort((a, b) => added[b.thai]!.localeCompare(added[a.thai]!));
 	}
 
 	/** Every vocabulary entry, regardless of mastery, rank, or learned state. */
@@ -340,14 +377,9 @@ export class VocabularyService {
 		const persisted = (this.cardRepo.findAll("vocab") as VocabCard[]).map(
 			(card) => card.toDTO() as VocabularyCard,
 		);
-		const introducedChars = this.getMasteredCharacters();
+		const held = new Set(persisted.map((card) => card.id));
 		const generated = this.getLearnedEntries().flatMap((entry) =>
-			generateVocabCards(
-				entry,
-				this.vocabulary,
-				introducedChars,
-				this.getMasteredSpecialRules(),
-			),
+			this.cardsFor(entry, held),
 		);
 
 		const toSave = reconcileGeneratedCards(persisted, generated);

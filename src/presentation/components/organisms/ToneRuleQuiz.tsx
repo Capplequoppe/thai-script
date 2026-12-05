@@ -9,6 +9,7 @@ import {
 } from "../../../domain/vocabulary/services/toneRuleComponents";
 import type { VocabularyCard } from "../../../domain/vocabulary/types";
 import { useResetOnCardChange } from "../../hooks/useResetOnCardChange";
+import { MyMnemonicNote } from "./ItemTools";
 
 /**
  * Assemble the rule, and let the tone fall out of it.
@@ -133,6 +134,8 @@ export function ToneRuleQuiz({ card, onAnswer }: ToneRuleQuizProps) {
 					/>
 				))}
 			</div>
+
+			{revealed && <MyMnemonicNote cardId={card.id} />}
 
 			<Button
 				type="button"

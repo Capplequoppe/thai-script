@@ -191,13 +191,15 @@ describe("SentenceService", () => {
 			expect(suggestions[0]?.missingWords).toEqual(["กิน"]);
 		});
 
-		it("excludes a sentence whose missing word isn't pullable", () => {
+		it("suggests a sentence even when a missing word's script isn't taught", () => {
 			const storage = new InMemoryStorage();
 			const s1 = makeSentenceEntry("s1", ["มา", "ยัง"]);
-			const vocabEntries = [makeVocabEntry("มา")]; // "ยัง" isn't in the vocabulary at all
+			const vocabEntries = [makeVocabEntry("มา"), makeVocabEntry("ยัง")];
 			const service = createService(storage, [s1], vocabEntries);
 
-			expect(service.getUnlockSuggestions("มา")).toEqual([]);
+			expect(service.getUnlockSuggestions("มา")[0]?.missingWords).toEqual([
+				"ยัง",
+			]);
 		});
 
 		it("excludes sentences that don't contain the word", () => {

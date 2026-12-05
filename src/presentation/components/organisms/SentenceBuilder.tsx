@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/presentation/components/ui/button";
 import { useResetOnCardChange } from "../../hooks/useResetOnCardChange";
+import { MyMnemonicNote } from "./ItemTools";
 
 interface SentenceBuilderProps {
 	card: {
@@ -146,6 +147,8 @@ export function SentenceBuilder({ card, onAnswer }: SentenceBuilderProps) {
 					</p>
 				</div>
 			)}
+
+			{feedback === "incorrect" && <MyMnemonicNote cardId={card.id} />}
 
 			{/* Character grid */}
 			<div className="flex flex-wrap gap-2 justify-center">

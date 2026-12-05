@@ -401,7 +401,7 @@ describe("DictionaryPage", () => {
 		expect(screen.getByText("locked")).toBeTruthy();
 	});
 
-	it("shows a Pull into SRS button for a pullable, not-yet-learned word", () => {
+	it("offers to add a not-yet-learned word", () => {
 		renderPage();
 
 		fireEvent.change(screen.getByLabelText("Search dictionary"), {
@@ -409,10 +409,12 @@ describe("DictionaryPage", () => {
 		});
 		fireEvent.click(screen.getByText("air conditioner"));
 
-		expect(screen.getByRole("button", { name: "Pull into SRS" })).toBeTruthy();
+		expect(
+			screen.getByRole("button", { name: "Add to my words" }),
+		).toBeTruthy();
 	});
 
-	it("shows a locked reason instead of a button for a script-incomplete word", () => {
+	it("says what a script-incomplete word will get later", () => {
 		renderPage();
 
 		fireEvent.change(screen.getByLabelText("Search dictionary"), {
@@ -420,19 +422,21 @@ describe("DictionaryPage", () => {
 		});
 		fireEvent.click(screen.getByText("drone"));
 
-		expect(screen.queryByRole("button", { name: "Pull into SRS" })).toBeNull();
+		expect(
+			screen.getByRole("button", { name: "Add to my words" }),
+		).toBeTruthy();
 		expect(screen.getByText(/character ด/)).toBeTruthy();
 		expect(screen.getByText(/tone rule mid-live/)).toBeTruthy();
 	});
 
-	it("pulling in a word persists its cards", () => {
+	it("adding a word persists its cards", () => {
 		const { myCardRepo } = renderPage();
 
 		fireEvent.change(screen.getByLabelText("Search dictionary"), {
 			target: { value: "air conditioner" },
 		});
 		fireEvent.click(screen.getByText("air conditioner"));
-		fireEvent.click(screen.getByRole("button", { name: "Pull into SRS" }));
+		fireEvent.click(screen.getByRole("button", { name: "Add to my words" }));
 
 		expect(myCardRepo.findAll("vocab").length).toBeGreaterThan(0);
 	});
@@ -444,7 +448,7 @@ describe("DictionaryPage", () => {
 		fireEvent.click(screen.getByText("cat"));
 
 		expect(screen.getByText("Appears in 1 sentence")).toBeTruthy();
-		expect(screen.getByText("Unlocks immediately")).toBeTruthy();
+		expect(screen.getByText("Unlocks once you add this word")).toBeTruthy();
 	});
 
 	function pagerPosition() {

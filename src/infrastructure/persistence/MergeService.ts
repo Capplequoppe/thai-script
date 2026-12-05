@@ -1,4 +1,10 @@
-import type { LearnerState, PendingCatchUp } from "../../domain/shared/types";
+import { CardPools } from "../../domain/shared/CardPool";
+import type {
+	CustomMnemonic,
+	DrillCards,
+	LearnerState,
+	PendingCatchUp,
+} from "../../domain/shared/types";
 
 function mergePendingCatchUps(
 	current: readonly PendingCatchUp[],
@@ -13,6 +19,37 @@ function mergePendingCatchUps(
 		lessonNumber,
 		cardIds,
 	}));
+}
+
+/** The later edit of each mnemonic wins. */
+function mergeMnemonics(
+	current: Record<string, CustomMnemonic> = {},
+	incoming: Record<string, CustomMnemonic> = {},
+): Record<string, CustomMnemonic> {
+	const merged = { ...incoming };
+	for (const [key, mine] of Object.entries(current)) {
+		const theirs = merged[key];
+		if (!theirs || mine.updatedAt >= theirs.updatedAt) merged[key] = mine;
+	}
+	return merged;
+}
+
+function mergeDrills(
+	current: DrillCards = {},
+	incoming: DrillCards = {},
+): DrillCards {
+	const merged: DrillCards = {};
+	for (const pool of CardPools.all()) {
+		const cards = { ...incoming[pool] };
+		for (const [id, mine] of Object.entries(current[pool] ?? {})) {
+			const theirs = cards[id];
+			if (!theirs || mine.srs.repetitions >= theirs.srs.repetitions) {
+				cards[id] = mine;
+			}
+		}
+		merged[pool] = cards;
+	}
+	return merged;
 }
 
 /**
@@ -108,6 +145,18 @@ export function mergeLearnerStates(
 		apprenticeLimits: current.apprenticeLimits,
 		reviewBatchSize: current.reviewBatchSize,
 		pendingCatchUps,
+		...((current.customMnemonics || incoming.customMnemonics) && {
+			customMnemonics: mergeMnemonics(
+				current.customMnemonics,
+				incoming.customMnemonics,
+			),
+		}),
+		...((current.drills || incoming.drills) && {
+			drills: mergeDrills(current.drills, incoming.drills),
+		}),
+		...((current.myWords || incoming.myWords) && {
+			myWords: { ...incoming.myWords, ...current.myWords },
+		}),
 		// Both sides reach this function already converted — `current` came
 		// through a load and `importData` migrates `incoming` before merging —
 		// so the result is in position space and must say so. Dropping the

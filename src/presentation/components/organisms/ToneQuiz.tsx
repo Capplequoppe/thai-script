@@ -4,6 +4,7 @@ import { toneExplanationsForCard } from "../../../domain/vocabulary/services/ton
 import type { ToneExplanation } from "../../../domain/vocabulary/services/toneExplanation";
 import type { VocabularyCard } from "../../../domain/vocabulary/types";
 import { useResetOnCardChange } from "../../hooks/useResetOnCardChange";
+import { MyMnemonicNote } from "./ItemTools";
 
 const TONES = ["mid", "low", "high", "falling", "rising"] as const;
 type Tone = (typeof TONES)[number];
@@ -197,6 +198,8 @@ export function ToneQuiz({ card, onAnswer }: ToneQuizProps) {
 					);
 				})}
 			</div>
+
+			{revealed && <MyMnemonicNote cardId={card.id} />}
 
 			{/* Check button */}
 			<Button

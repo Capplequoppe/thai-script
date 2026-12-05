@@ -1,5 +1,6 @@
 import type {
 	ApprenticeLimits,
+	CustomMnemonic,
 	PendingCatchUp,
 	SessionSummary,
 } from "../../domain/shared/types";
@@ -21,6 +22,11 @@ export interface LearnerStateRepository {
 	setApprenticeLimits(limits: ApprenticeLimits): void;
 	getReviewBatchSize(): number;
 	setReviewBatchSize(size: number): void;
+	getCustomMnemonics(): Record<string, CustomMnemonic>;
+	setCustomMnemonic(key: string, mnemonic: CustomMnemonic | null): void;
+	getMyWords(): Record<string, string>;
+	addMyWord(thai: string, addedAt: string): void;
+	removeMyWord(thai: string): void;
 	reset(): void;
 	exportData(): string;
 	importData(json: string): void;

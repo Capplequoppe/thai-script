@@ -11,6 +11,7 @@ import { PlayAudioButton } from "../atoms/PlayAudioButton";
 import { ThaiCharDisplay } from "../atoms/ThaiCharDisplay";
 import { AnswerOptionButton } from "../molecules/AnswerOptionButton";
 import { MnemonicBlock } from "../molecules/MnemonicBlock";
+import { MyMnemonicNote } from "./ItemTools";
 
 function ThaiWordDisplay({
 	word,
@@ -208,6 +209,10 @@ export function MultipleChoice({
 				(mnemonicExpanded || (revealed && selected !== card.correctAnswer)) && (
 					<MnemonicBlock text={mnemonic} />
 				)}
+
+			{(mnemonicExpanded || (revealed && selected !== card.correctAnswer)) && (
+				<MyMnemonicNote cardId={card.id} />
+			)}
 
 			<div
 				className={`grid gap-3 ${hasLongChoice ? "grid-cols-1" : "grid-cols-2"}`}

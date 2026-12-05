@@ -7,6 +7,7 @@ import {
 	type DrawingCanvasHandle,
 } from "../atoms/DrawingCanvas";
 import { StageDot } from "../atoms/StageDot";
+import { MyMnemonicNote } from "./ItemTools";
 import { RatingButtons } from "./RatingButtons";
 
 interface SrsData {
@@ -168,6 +169,7 @@ export function DrawingQuiz({ card, onRate }: Props) {
 							{card.correctAnswer}
 						</p>
 					</div>
+					<MyMnemonicNote cardId={card.id} />
 					<RatingButtons onRate={handleRate} />
 				</div>
 			)}

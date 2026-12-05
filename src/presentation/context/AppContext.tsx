@@ -42,6 +42,8 @@ import {
 } from "../../domain/shared/services/ApprenticeService";
 import { LeechService } from "../../domain/shared/services/LeechService";
 import type { LearnerState, SessionSummary } from "../../domain/shared/types";
+import { CustomMnemonicService } from "../../domain/study/CustomMnemonicService";
+import { DrillService } from "../../domain/study/DrillService";
 import toneMinimalPairData from "../../domain/vocabulary/data/tone-minimal-pairs.json";
 import vocabularyData from "../../domain/vocabulary/data/vocabulary.json";
 import { VocabularyService } from "../../domain/vocabulary/services/VocabularyLessonService";
@@ -53,7 +55,10 @@ import { HttpConversationPracticeClient } from "../../infrastructure/conversatio
 import { NotificationScheduler } from "../../infrastructure/notifications/NotificationScheduler";
 import { LocalStorageJsonStore } from "../../infrastructure/persistence/JsonStore";
 import { LocalStorageAdapter } from "../../infrastructure/persistence/Storage";
-import { StorageCardRepository } from "../../infrastructure/persistence/StorageCardRepository";
+import {
+	getDrillDict,
+	StorageCardRepository,
+} from "../../infrastructure/persistence/StorageCardRepository";
 import {
 	GAME_HISTORY_STORAGE_KEY,
 	isGameHistoryEntryArray,
@@ -64,6 +69,12 @@ import { StorageLearnerStateRepository } from "../../infrastructure/persistence/
 const storage = new LocalStorageAdapter();
 const cardRepo = new StorageCardRepository(storage);
 const stateRepo = new StorageLearnerStateRepository(storage);
+const mnemonicService = new CustomMnemonicService(stateRepo);
+const drillService = new DrillService(
+	cardRepo,
+	new StorageCardRepository(storage, getDrillDict),
+	stateRepo,
+);
 const apprenticeService = new ApprenticeService(
 	cardRepo,
 	MAX_APPRENTICE_ITEMS,
@@ -189,6 +200,8 @@ export interface AppContextValue {
 	data: ManageDataUseCase;
 	items: ManageItemsUseCase;
 	recovery: RecoveryService;
+	mnemonics: CustomMnemonicService;
+	drill: DrillService;
 	vocab: VocabularyService;
 	sentence: SentenceService;
 	game: PlayGameUseCase;
@@ -244,6 +257,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
 			data: dataUseCase,
 			items: itemsUseCase,
 			recovery: recoveryService,
+			mnemonics: mnemonicService,
+			drill: drillService,
 			vocab: vocabularyService,
 			sentence: sentenceService,
 			game: gameUseCase,

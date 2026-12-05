@@ -638,51 +638,72 @@ describe("VocabularyService", () => {
 		});
 	});
 
-	describe("generateCardsForWord", () => {
-		it("generates cards for a pullable word", () => {
-			const vocabulary = [makeEntry()];
-			const service = new VocabularyService(cardRepo, stateRepo, vocabulary);
+	describe("addWord", () => {
+		const properties = () =>
+			cardRepo.findAll("vocab").map((c) => (c as VocabCard).property);
+
+		it("gives every card for a word whose script is taught", () => {
+			const service = new VocabularyService(cardRepo, stateRepo, [makeEntry()]);
 			const state = storage.load();
 			state.completedLessons = taught(1, 2);
 			storage.save(state);
 
-			const cards = service.generateCardsForWord("มา");
-			expect(cards).not.toBeNull();
-			expect(cards?.map((c) => c.property)).toContain("thaiToEnglish");
+			expect(service.addWord("มา")).toBe(true);
+			expect(properties()).toContain("spelling");
+			expect(service.getMyWords().map((w) => w.thai)).toEqual(["มา"]);
 		});
 
-		it("returns null for a word whose script isn't mastered", () => {
-			const vocabulary = [makeEntry()];
-			const service = new VocabularyService(cardRepo, stateRepo, vocabulary);
+		it("gives only meaning cards until the script is taught, then the rest", () => {
+			const service = new VocabularyService(cardRepo, stateRepo, [makeEntry()]);
 
-			expect(service.generateCardsForWord("มา")).toBeNull();
-		});
+			expect(service.addWord("มา")).toBe(true);
+			expect(properties().sort()).toEqual(["englishToThai", "thaiToEnglish"]);
+			expect(service.getUnlockedWords().map((w) => w.thai)).toEqual(["มา"]);
 
-		it("returns null for a word not in the vocabulary list", () => {
-			const vocabulary = [makeEntry()];
-			const service = new VocabularyService(cardRepo, stateRepo, vocabulary);
 			const state = storage.load();
 			state.completedLessons = taught(1, 2);
 			storage.save(state);
+			service.reconcileCards();
 
-			expect(service.generateCardsForWord("ไม่มี")).toBeNull();
+			expect(properties()).toContain("spelling");
 		});
 
-		it("returns null when the apprentice cap blocks starting vocab", () => {
-			const vocabulary = [makeEntry()];
-			const apprenticeService = new ApprenticeService(cardRepo, 0, stateRepo);
+		it("removes an added word, and only an added one", () => {
+			const service = new VocabularyService(cardRepo, stateRepo, [makeEntry()]);
+			const state = storage.load();
+			state.completedLessons = taught(1, 2);
+			storage.save(state);
+			service.commitLessonCards(service.generateLessonCards() ?? []);
+
+			expect(service.removeWord("มา")).toBe(false);
+			expect(properties().length).toBeGreaterThan(0);
+
+			for (const card of cardRepo.findAll("vocab")) {
+				cardRepo.remove(card.id, "vocab");
+			}
+			service.addWord("มา");
+			expect(service.removeWord("มา")).toBe(true);
+			expect(properties()).toEqual([]);
+			expect(service.getMyWords()).toEqual([]);
+		});
+
+		it("ignores the apprentice cap", () => {
 			const service = new VocabularyService(
 				cardRepo,
 				stateRepo,
-				vocabulary,
-				apprenticeService,
+				[makeEntry()],
+				new ApprenticeService(cardRepo, 0, stateRepo),
 			);
-			const state = storage.load();
-			state.completedLessons = taught(1, 2);
-			storage.save(state);
-			stateRepo.setApprenticeLimits({ general: 0, script: 35, sentence: 60 });
 
-			expect(service.generateCardsForWord("มา")).toBeNull();
+			expect(service.addWord("มา")).toBe(true);
+		});
+
+		it("refuses an unknown word, and a word already learned", () => {
+			const service = new VocabularyService(cardRepo, stateRepo, [makeEntry()]);
+
+			expect(service.addWord("ไม่มี")).toBe(false);
+			expect(service.addWord("มา")).toBe(true);
+			expect(service.addWord("มา")).toBe(false);
 		});
 	});
 

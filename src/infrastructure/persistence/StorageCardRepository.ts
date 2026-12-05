@@ -27,6 +27,15 @@ function getCardsDict(
 	}
 }
 
+type CardDict = ReturnType<typeof getCardsDict>;
+
+/** Where drilled items' cards live, apart from the normal ones. */
+export function getDrillDict(state: LearnerState, pool: CardPool): CardDict {
+	state.drills ??= {};
+	state.drills[pool] ??= {};
+	return state.drills[pool] as CardDict;
+}
+
 function toDomain(pool: CardPool, raw: unknown): ReviewableCard {
 	switch (pool) {
 		case "script":
@@ -57,11 +66,17 @@ function cardToDTO(
 }
 
 export class StorageCardRepository implements CardRepository {
-	constructor(private readonly storage: IStorage) {}
+	constructor(
+		private readonly storage: IStorage,
+		private readonly dictOf: (
+			state: LearnerState,
+			pool: CardPool,
+		) => CardDict = getCardsDict,
+	) {}
 
 	findById(id: string, pool: CardPool): ReviewableCard | null {
 		const state = this.storage.load();
-		const dict = getCardsDict(state, pool);
+		const dict = this.dictOf(state, pool);
 		const raw = dict[id];
 		if (!raw) return null;
 		return toDomain(pool, raw);
@@ -73,7 +88,7 @@ export class StorageCardRepository implements CardRepository {
 
 	findAll(pool: CardPool): ReviewableCard[] {
 		const state = this.storage.load();
-		const dict = getCardsDict(state, pool);
+		const dict = this.dictOf(state, pool);
 		return Object.values(dict).map((raw) => toDomain(pool, raw));
 	}
 
@@ -94,7 +109,7 @@ export class StorageCardRepository implements CardRepository {
 
 	remove(id: string, pool: CardPool): void {
 		const state = this.storage.load();
-		const dict = getCardsDict(state, pool);
+		const dict = this.dictOf(state, pool);
 		delete dict[id];
 		this.storage.save(state);
 	}
@@ -102,6 +117,6 @@ export class StorageCardRepository implements CardRepository {
 	private assignToState(state: LearnerState, card: ReviewableCard): void {
 		const pool = card.pool;
 		const dto = cardToDTO(card);
-		getCardsDict(state, pool)[card.id] = dto;
+		this.dictOf(state, pool)[card.id] = dto;
 	}
 }

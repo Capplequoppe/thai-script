@@ -1,10 +1,13 @@
 import { useMemo, useState } from "react";
+import { Button } from "@/presentation/components/ui/button";
 import { SrsStage } from "../../domain/srs/value-objects/SrsStage";
 import { StageDot } from "../components/atoms/StageDot";
+import { AddWordButton } from "../components/molecules/AddWordButton";
 import { CardPager } from "../components/molecules/CardPager";
-import { PullInVocabButton } from "../components/molecules/PullInVocabButton";
+import { ConfirmDialog } from "../components/molecules/ConfirmDialog";
 import { StageBadge } from "../components/molecules/StageBadge";
 import { WordClassTabs } from "../components/molecules/WordClassTabs";
+import { ItemTools } from "../components/organisms/ItemTools";
 import { SentenceUnlockSuggestions } from "../components/organisms/SentenceUnlockSuggestions";
 import {
 	type ItemCard,
@@ -24,9 +27,10 @@ type SortMode = "frequency" | "alpha";
 
 /** Which slice of the vocabulary the grid is browsing. The three are nested:
  *  learned ⊆ unlocked ⊆ all. */
-type Scope = "learned" | "unlocked" | "all";
+type Scope = "mine" | "learned" | "unlocked" | "all";
 
 const SCOPES: { key: Scope; label: string }[] = [
+	{ key: "mine", label: "My words" },
 	{ key: "learned", label: "Learned" },
 	{ key: "unlocked", label: "Unlocked" },
 	{ key: "all", label: "All" },
@@ -38,7 +42,7 @@ const SCOPES: { key: Scope; label: string }[] = [
 const GRID_CAP = 300;
 
 export function DictionaryPage() {
-	const { vocab, sentence, lesson, items, state, refresh } = useApp();
+	const { vocab, sentence, lesson, items, drill, state, refresh } = useApp();
 	const [search, setSearch] = useState("");
 	const [sortMode, setSortMode] = useState<SortMode>("frequency");
 	const [classFilter, setClassFilter] = useState<string>("all");
@@ -64,9 +68,13 @@ export function DictionaryPage() {
 
 	// A learner with no words yet would land on an empty "Learned" grid, so
 	// the opening scope is the widest one that has something in it.
-	const [scope, setScope] = useState<Scope>(() =>
-		learnedEntries.length > 0 ? "learned" : "unlocked",
-	);
+	const [scope, setScope] = useState<Scope>(() => {
+		if (learnedEntries.length > 0) return "learned";
+		return unlockedWords.length > 0 ? "unlocked" : "all";
+	});
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: vocab is a stable service; vocabCards changing drives re-computation
+	const myWords = useMemo(() => vocab.getMyWords(), [state.vocabCards]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: vocab is a stable service; its backing array never changes at runtime
 	const allWords = useMemo(() => vocab.getAllWords(), []);
@@ -88,10 +96,11 @@ export function DictionaryPage() {
 	);
 
 	const scopeWords = useMemo(() => {
+		if (scope === "mine") return myWords;
 		if (scope === "learned") return learnedEntries;
 		if (scope === "unlocked") return unlockedWords;
 		return allWords;
-	}, [scope, learnedEntries, unlockedWords, allWords]);
+	}, [scope, myWords, learnedEntries, unlockedWords, allWords]);
 
 	const searched = useMemo(() => {
 		const query = search.trim().toLowerCase();
@@ -196,12 +205,6 @@ export function DictionaryPage() {
 	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: vocab is a stable service; completedLessons/vocabCards changing drives re-computation
-	const selectedIsPullable = useMemo(
-		() => (selectedEntry ? vocab.isPullable(selectedEntry) : false),
-		[selectedEntry, state.completedLessons, state.vocabCards],
-	);
-
-	// biome-ignore lint/correctness/useExhaustiveDependencies: vocab is a stable service; completedLessons/vocabCards changing drives re-computation
 	const selectedMissingPrerequisites = useMemo(
 		() =>
 			selectedEntry
@@ -209,6 +212,20 @@ export function DictionaryPage() {
 				: { characters: [], toneRules: [] },
 		[selectedEntry, state.completedLessons, state.vocabCards],
 	);
+
+	const [confirmRemove, setConfirmRemove] = useState(false);
+	const isMyWord = myWords.some((e) => e.thai === selectedThai);
+
+	const removeWord = (thai: string) => {
+		drill.unflag(`vocab:${thai}`);
+		lesson.removeVocabWord(thai);
+		refresh();
+	};
+
+	const addWord = (thai: string) => {
+		lesson.addVocabWord(thai);
+		refresh();
+	};
 
 	const overrideCards: ItemCard[] = useMemo(() => {
 		if (!selectedThai) return [];
@@ -231,21 +248,6 @@ export function DictionaryPage() {
 			selectedEntry ? sentence.getUnlockSuggestions(selectedEntry.thai) : [],
 		[selectedEntry, state.completedLessons, state.vocabCards],
 	);
-
-	// Guarded on both slices, not just the unlocked one: this page is now the
-	// only way to browse vocabulary, and a learner can hold learned words while
-	// nothing is currently unlocked. Showing them "no words" would strand them.
-	if (unlockedWords.length === 0 && learnedEntries.length === 0) {
-		return (
-			<div className="text-center py-16 space-y-4">
-				<span className="text-6xl">📖</span>
-				<h1 className="text-2xl font-bold">No words unlocked yet</h1>
-				<p style={{ color: "var(--color-text-muted)" }}>
-					Words unlock as you learn the script and tone rules they need.
-				</p>
-			</div>
-		);
-	}
 
 	return (
 		<div className="space-y-6 py-4">
@@ -527,6 +529,27 @@ export function DictionaryPage() {
 							/>
 						</div>
 					</CardPager>
+					<ItemTools itemKey={`vocab:${selectedEntry.thai}`} />
+					{isMyWord && (
+						<div className="flex justify-center">
+							<Button
+								type="button"
+								variant="outline"
+								onClick={() => setConfirmRemove(true)}
+							>
+								Remove from my words
+							</Button>
+							<ConfirmDialog
+								open={confirmRemove}
+								onOpenChange={setConfirmRemove}
+								title={`Remove ${selectedEntry.thai}?`}
+								description="Its review cards and drill progress are deleted. A mnemonic you wrote for it is kept."
+								confirmLabel="Remove"
+								isDestructive
+								onConfirm={() => removeWord(selectedEntry.thai)}
+							/>
+						</div>
+					)}
 					{learnedThai.has(selectedEntry.thai) && (
 						<>
 							<div className="flex justify-center">
@@ -558,25 +581,14 @@ export function DictionaryPage() {
 
 					{!learnedThai.has(selectedEntry.thai) && (
 						<>
-							<PullInVocabButton
-								key={selectedEntry.thai}
+							<AddWordButton
 								thai={selectedEntry.thai}
-								isPullable={selectedIsPullable}
 								missingPrerequisites={selectedMissingPrerequisites}
-								onPullIn={(thai) => {
-									const ok = lesson.pullInVocabWord(thai);
-									if (ok) refresh();
-									return ok;
-								}}
+								onAdd={addWord}
 							/>
 							<SentenceUnlockSuggestions
 								suggestions={selectedSuggestions}
-								anchorIsPullable={selectedIsPullable}
-								onPullInWord={(thai) => {
-									const ok = lesson.pullInVocabWord(thai);
-									if (ok) refresh();
-									return ok;
-								}}
+								onAddWord={addWord}
 							/>
 						</>
 					)}

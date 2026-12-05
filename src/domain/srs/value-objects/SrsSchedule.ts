@@ -219,6 +219,16 @@ export class SrsSchedule {
 		);
 	}
 
+	/** A brand new schedule on this card's own step ladders, due immediately. */
+	restarted(now?: string): SrsSchedule {
+		return SrsSchedule.initial(
+			now,
+			this.learningSteps,
+			this.relearningSteps,
+			0,
+		);
+	}
+
 	toDTO(): SrsDataDTO {
 		return {
 			easeFactor: this.easeFactor.value,

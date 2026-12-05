@@ -6,6 +6,7 @@ import {
 import { DEFAULT_APPRENTICE_LIMITS } from "../../domain/shared/services/ApprenticeService";
 import type {
 	ApprenticeLimits,
+	CustomMnemonic,
 	PendingCatchUp,
 	SessionSummary,
 } from "../../domain/shared/types";
@@ -118,6 +119,37 @@ export class StorageLearnerStateRepository implements LearnerStateRepository {
 	setReviewBatchSize(size: number): void {
 		const state = this.storage.load();
 		state.reviewBatchSize = size;
+		this.storage.save(state);
+	}
+
+	getCustomMnemonics(): Record<string, CustomMnemonic> {
+		return this.storage.load().customMnemonics ?? {};
+	}
+
+	setCustomMnemonic(key: string, mnemonic: CustomMnemonic | null): void {
+		const state = this.storage.load();
+		const mnemonics = { ...state.customMnemonics };
+		if (mnemonic) mnemonics[key] = mnemonic;
+		else delete mnemonics[key];
+		state.customMnemonics = mnemonics;
+		this.storage.save(state);
+	}
+
+	getMyWords(): Record<string, string> {
+		return this.storage.load().myWords ?? {};
+	}
+
+	addMyWord(thai: string, addedAt: string): void {
+		const state = this.storage.load();
+		state.myWords = { ...state.myWords, [thai]: addedAt };
+		this.storage.save(state);
+	}
+
+	removeMyWord(thai: string): void {
+		const state = this.storage.load();
+		const myWords = { ...state.myWords };
+		delete myWords[thai];
+		state.myWords = myWords;
 		this.storage.save(state);
 	}
 

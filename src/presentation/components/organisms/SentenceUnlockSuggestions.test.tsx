@@ -24,78 +24,33 @@ function makeSentence(overrides: Partial<SentenceEntry> = {}): SentenceEntry {
 describe("SentenceUnlockSuggestions", () => {
 	it("renders nothing when there are no suggestions", () => {
 		const { container } = render(
-			<SentenceUnlockSuggestions
-				suggestions={[]}
-				anchorIsPullable={true}
-				onPullInWord={() => true}
-			/>,
+			<SentenceUnlockSuggestions suggestions={[]} onAddWord={() => {}} />,
 		);
 		expect(container.firstChild).toBeNull();
 	});
 
-	it("shows 'Unlocks immediately' for a sentence with no missing words when the anchor word is pullable", () => {
-		const suggestions: UnlockSuggestion[] = [
-			{ sentence: makeSentence(), missingWords: [] },
-		];
+	it("says a sentence with no other missing words needs only this one", () => {
 		render(
 			<SentenceUnlockSuggestions
-				suggestions={suggestions}
-				anchorIsPullable={true}
-				onPullInWord={() => true}
+				suggestions={[{ sentence: makeSentence(), missingWords: [] }]}
+				onAddWord={() => {}}
 			/>,
 		);
 
-		expect(screen.getByText("Unlocks immediately")).toBeTruthy();
+		expect(screen.getByText("Unlocks once you add this word")).toBeTruthy();
 	});
 
-	it("shows a different message when the anchor word itself isn't pullable yet", () => {
-		const suggestions: UnlockSuggestion[] = [
-			{ sentence: makeSentence(), missingWords: [] },
-		];
+	it("shows a chip per missing word and adds it when clicked", () => {
+		const onAddWord = vi.fn();
 		render(
 			<SentenceUnlockSuggestions
-				suggestions={suggestions}
-				anchorIsPullable={false}
-				onPullInWord={() => true}
-			/>,
-		);
-
-		expect(screen.queryByText("Unlocks immediately")).toBeNull();
-		expect(screen.getByText("Unlocks once you learn this word")).toBeTruthy();
-	});
-
-	it("shows a chip per missing word and calls onPullInWord when clicked", () => {
-		const onPullInWord = vi.fn().mockReturnValue(true);
-		const suggestions: UnlockSuggestion[] = [
-			{ sentence: makeSentence(), missingWords: ["กิน"] },
-		];
-		render(
-			<SentenceUnlockSuggestions
-				suggestions={suggestions}
-				anchorIsPullable={true}
-				onPullInWord={onPullInWord}
+				suggestions={[{ sentence: makeSentence(), missingWords: ["กิน"] }]}
+				onAddWord={onAddWord}
 			/>,
 		);
 
 		fireEvent.click(screen.getByText("กิน"));
 
-		expect(onPullInWord).toHaveBeenCalledWith("กิน");
-	});
-
-	it("shows a cap-reached message when a chip's onPullInWord returns false", () => {
-		const suggestions: UnlockSuggestion[] = [
-			{ sentence: makeSentence(), missingWords: ["กิน"] },
-		];
-		render(
-			<SentenceUnlockSuggestions
-				suggestions={suggestions}
-				anchorIsPullable={true}
-				onPullInWord={() => false}
-			/>,
-		);
-
-		fireEvent.click(screen.getByText("กิน"));
-
-		expect(screen.getByText(/Too many words in progress/)).toBeTruthy();
+		expect(onAddWord).toHaveBeenCalledWith("กิน");
 	});
 });

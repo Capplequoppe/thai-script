@@ -85,6 +85,8 @@ import {
 } from "../../domain/shared/services/ApprenticeService";
 import { LeechService } from "../../domain/shared/services/LeechService";
 import type { ReviewableCard } from "../../domain/srs/entities/ReviewableCard";
+import { CustomMnemonicService } from "../../domain/study/CustomMnemonicService";
+import { DrillService } from "../../domain/study/DrillService";
 import toneMinimalPairData from "../../domain/vocabulary/data/tone-minimal-pairs.json";
 import vocabularyData from "../../domain/vocabulary/data/vocabulary.json";
 import { VocabCard } from "../../domain/vocabulary/entities/VocabCard";
@@ -102,7 +104,10 @@ import {
 	type JsonStoreSaveResult,
 } from "../../infrastructure/persistence/JsonStore";
 import { InMemoryStorage } from "../../infrastructure/persistence/Storage";
-import { StorageCardRepository } from "../../infrastructure/persistence/StorageCardRepository";
+import {
+	getDrillDict,
+	StorageCardRepository,
+} from "../../infrastructure/persistence/StorageCardRepository";
 import { StorageGameHistoryRepository } from "../../infrastructure/persistence/StorageGameHistoryRepository";
 import { StorageLearnerStateRepository } from "../../infrastructure/persistence/StorageLearnerStateRepository";
 import { AppContext, type AppContextValue } from "../context/AppContext";
@@ -957,6 +962,12 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 				vocabularyData as VocabEntry[],
 				grammarData as unknown as GrammarEntry[],
 			),
+		),
+		mnemonics: new CustomMnemonicService(stateRepo),
+		drill: new DrillService(
+			cardRepo,
+			new StorageCardRepository(storage, getDrillDict),
+			stateRepo,
 		),
 		vocab: vocabularyService,
 		conversationPractice: new StubConversationPracticePort(),

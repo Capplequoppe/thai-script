@@ -112,6 +112,33 @@ export function validateLearnerStateDetailed(data: unknown): ValidationResult {
 		}
 	}
 
+	for (const field of ["customMnemonics", "drills", "myWords"] as const) {
+		const value = obj[field];
+		if (
+			value !== undefined &&
+			(value === null || typeof value !== "object" || Array.isArray(value))
+		) {
+			return {
+				ok: false,
+				reason: `${field}: expected an object, got ${describeType(value)}`,
+			};
+		}
+	}
+	for (const [key, entry] of Object.entries(
+		(obj.customMnemonics ?? {}) as Record<string, unknown>,
+	)) {
+		const mnemonic = entry as Record<string, unknown> | null;
+		if (
+			typeof mnemonic?.text !== "string" ||
+			typeof mnemonic.updatedAt !== "string"
+		) {
+			return {
+				ok: false,
+				reason: `customMnemonics[${JSON.stringify(key)}]: expected text and updatedAt`,
+			};
+		}
+	}
+
 	if (!Array.isArray(obj.sessionHistory)) {
 		return {
 			ok: false,

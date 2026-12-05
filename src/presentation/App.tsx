@@ -6,6 +6,7 @@ import { CatchUpPage } from "./pages/CatchUpPage";
 import { ConversationPracticePage } from "./pages/ConversationPracticePage";
 import { Dashboard } from "./pages/Dashboard";
 import { DictionaryPage } from "./pages/DictionaryPage";
+import { DrillPage } from "./pages/DrillPage";
 import { GamePage } from "./pages/GamePage";
 import { GrammarPage } from "./pages/GrammarPage";
 import { LearnedItemsPage } from "./pages/LearnedItemsPage";
@@ -63,6 +64,7 @@ export function App() {
 						<Route path="/settings" element={<SettingsPage />} />
 						<Route path="/recovery" element={<RecoveryPage />} />
 						<Route path="/videos" element={<VideoLibraryPage />} />
+						<Route path="/drill" element={<DrillPage />} />
 						<Route path="/vocabulary" element={<VocabularyPage />} />
 						<Route path="/grammar" element={<GrammarPage />} />
 						<Route path="/sentences" element={<SentencePage />} />

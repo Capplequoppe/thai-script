@@ -39,17 +39,12 @@ export class SentenceService {
 	}
 
 	/**
-	 * Sentences containing `thai`, each with its other still-missing words —
-	 * but only sentences where every missing word is itself pullable are
-	 * included, so every suggestion is actually actionable right now.
-	 * Sorted by missingWords.length ascending (sentences `thai` alone would
-	 * unlock come first), capped to 5.
+	 * Sentences containing `thai`, each with its other still-missing words.
+	 * Any of those can be added from the dictionary, so every suggestion is
+	 * actionable. Fewest missing first, capped to 5.
 	 */
 	getUnlockSuggestions(thai: string): UnlockSuggestion[] {
 		const learnedWords = this.getLearnedWordSet();
-		const pullableThai = new Set(
-			this.vocabService.getPullableWords().map((e) => e.thai),
-		);
 
 		const suggestions = this.sentenceData
 			.filter((entry) => entry.words.includes(thai))
@@ -58,8 +53,7 @@ export class SentenceService {
 				missingWords: entry.words.filter(
 					(w) => w !== thai && !learnedWords.has(w),
 				),
-			}))
-			.filter((s) => s.missingWords.every((w) => pullableThai.has(w)));
+			}));
 
 		suggestions.sort((a, b) => a.missingWords.length - b.missingWords.length);
 		return suggestions.slice(0, 5);

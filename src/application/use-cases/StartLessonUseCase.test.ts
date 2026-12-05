@@ -78,22 +78,24 @@ function createUseCase(vocabulary: VocabEntry[]) {
 	return { useCase, storage, cardRepo };
 }
 
-describe("StartLessonUseCase.pullInVocabWord", () => {
-	it("pulls in a mastered word and persists its cards", () => {
-		const vocabulary = [makeEntry()];
-		const { useCase, cardRepo, storage } = createUseCase(vocabulary);
-		const state = storage.load();
-		state.completedLessons = [at(1), at(2)];
-		storage.save(state);
+describe("StartLessonUseCase.addVocabWord", () => {
+	it("adds a word and persists its cards", () => {
+		const { useCase, cardRepo } = createUseCase([makeEntry()]);
 
-		expect(useCase.pullInVocabWord("มา")).toBe(true);
+		expect(useCase.addVocabWord("มา")).toBe(true);
 		expect(cardRepo.findAll("vocab").length).toBeGreaterThan(0);
 	});
 
-	it("returns false for a word whose script isn't mastered", () => {
-		const vocabulary = [makeEntry()];
-		const { useCase } = createUseCase(vocabulary);
+	it("adds the spelling card once the word's script has been taught", () => {
+		const { useCase, cardRepo } = createUseCase([makeEntry()]);
+		useCase.addVocabWord("มา");
+		const spelling = () =>
+			cardRepo.findAll("vocab").some((c) => c.id === "vocab:มา:spelling");
+		expect(spelling()).toBe(false);
 
-		expect(useCase.pullInVocabWord("มา")).toBe(false);
+		useCase.completeScript(at(1));
+		useCase.completeScript(at(2));
+
+		expect(spelling()).toBe(true);
 	});
 });

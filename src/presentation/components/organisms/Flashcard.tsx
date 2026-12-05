@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { RecallRating } from "../../../domain/shared/types";
 import { SrsStage } from "../../../domain/srs/value-objects/SrsStage";
+import { itemKeyOfCardId } from "../../../domain/study/itemKey";
 import { roomExposureFor } from "../../../domain/vocabulary/data/rooms";
 import {
 	isVocabProperty,
@@ -14,6 +15,7 @@ import { scaffoldLevel } from "../../utils/srsFade";
 import { DistrictBadge } from "../atoms/DistrictBadge";
 import { StageDot } from "../atoms/StageDot";
 import { ThaiCharDisplay } from "../atoms/ThaiCharDisplay";
+import { ItemTools } from "./ItemTools";
 import { RatingButtons } from "./RatingButtons";
 
 interface SrsData {
@@ -298,6 +300,7 @@ export function Flashcard({ card, onRate }: Props) {
 							<RoomNote room={room} via={roomExposure.via} />
 						)}
 					</div>
+					<ItemTools itemKey={itemKeyOfCardId(card.id)} />
 					<RatingButtons onRate={handleRate} />
 				</div>
 			)}

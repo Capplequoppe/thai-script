@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RecallRating } from "../../../domain/shared/types";
+import { itemKeyOfCardId } from "../../../domain/study/itemKey";
 import { stripWordSpacing } from "../../utils/thaiText";
+import { ItemTools } from "./ItemTools";
 import { RatingButtons } from "./RatingButtons";
 
 interface SentenceSelfReviewCardData {
@@ -156,6 +158,7 @@ export function SentenceSelfReviewCard({ card, onRate }: Props) {
 							{card.correctAnswer}
 						</p>
 					</div>
+					<ItemTools itemKey={itemKeyOfCardId(card.id)} />
 					<RatingButtons onRate={handleRate} />
 				</div>
 			)}

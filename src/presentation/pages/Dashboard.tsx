@@ -64,7 +64,7 @@ function pendingCatchUpItemCount(summary: LessonSummary): number {
 const BACKLOG_THRESHOLD = 100;
 
 export function Dashboard() {
-	const { state, lesson, review, dashboard, vocab } = useApp();
+	const { state, lesson, review, dashboard, vocab, drill } = useApp();
 	const navigate = useNavigate();
 
 	const conversationUnlock = checkConversationUnlock(
@@ -102,9 +102,10 @@ export function Dashboard() {
 			timeUntilNextReview: review.getTimeUntilNextReview(),
 			forecast: review.getForecast(),
 			leechCount: dashboard.getLeechCount(),
+			drillDueCount: drill.getDueCount(),
 			stages: dashboard.getStageCounts(),
 		};
-	}, [state, lesson, review, dashboard, vocab]);
+	}, [state, lesson, review, dashboard, vocab, drill]);
 
 	const {
 		nextLesson,
@@ -120,6 +121,7 @@ export function Dashboard() {
 		timeUntilNextReview,
 		forecast,
 		leechCount,
+		drillDueCount,
 		stages,
 	} = d;
 	const achievements = state.achievements ?? [];
@@ -262,6 +264,19 @@ export function Dashboard() {
 					label="Game"
 					value="Practice round"
 					onClick={() => navigate("/game")}
+				/>
+			</div>
+
+			<div className="grid grid-cols-2 gap-3">
+				<QuickActionCard
+					label="Drill"
+					value={drillDueCount > 0 ? `${drillDueCount} due` : "Hard items"}
+					onClick={() => navigate("/drill")}
+				/>
+				<QuickActionCard
+					label="My words"
+					value="Add a word"
+					onClick={() => navigate("/dictionary")}
 				/>
 			</div>
 

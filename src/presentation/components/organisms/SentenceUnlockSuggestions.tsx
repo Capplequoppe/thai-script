@@ -1,21 +1,11 @@
-import { useState } from "react";
 import type { UnlockSuggestion } from "../../../domain/sentence/services/SentenceLessonService";
 
 interface Props {
 	suggestions: UnlockSuggestion[];
-	/** Whether the word this panel is shown for is itself pullable right now — a sentence with zero other missing words still needs THIS word pulled in first if it isn't pullable yet. */
-	anchorIsPullable: boolean;
-	/** Attempt to pull in a missing word; returns whether it actually succeeded (false = apprentice cap reached). */
-	onPullInWord: (thai: string) => boolean;
+	onAddWord: (thai: string) => void;
 }
 
-export function SentenceUnlockSuggestions({
-	suggestions,
-	anchorIsPullable,
-	onPullInWord,
-}: Props) {
-	const [capBlocked, setCapBlocked] = useState(false);
-
+export function SentenceUnlockSuggestions({ suggestions, onAddWord }: Props) {
 	if (suggestions.length === 0) return null;
 
 	return (
@@ -46,9 +36,7 @@ export function SentenceUnlockSuggestions({
 								className="text-xs font-semibold"
 								style={{ color: "var(--color-master)" }}
 							>
-								{anchorIsPullable
-									? "Unlocks immediately"
-									: "Unlocks once you learn this word"}
+								Unlocks once you add this word
 							</span>
 						) : (
 							<div className="flex flex-wrap items-center gap-1 mt-1">
@@ -56,16 +44,13 @@ export function SentenceUnlockSuggestions({
 									className="text-xs"
 									style={{ color: "var(--color-text-muted)" }}
 								>
-									Also pull in:
+									Also add:
 								</span>
 								{missingWords.map((word) => (
 									<button
 										key={word}
 										type="button"
-										onClick={() => {
-											const ok = onPullInWord(word);
-											setCapBlocked(!ok);
-										}}
+										onClick={() => onAddWord(word)}
 										className="thai text-xs px-2 py-0.5 rounded"
 										style={{
 											background: "var(--color-surface)",
@@ -80,11 +65,6 @@ export function SentenceUnlockSuggestions({
 					</div>
 				))}
 			</div>
-			{capBlocked && (
-				<p className="text-sm mt-3" style={{ color: "var(--color-danger)" }}>
-					Too many words in progress — clear some reviews first.
-				</p>
-			)}
 		</div>
 	);
 }

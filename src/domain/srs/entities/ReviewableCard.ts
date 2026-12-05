@@ -54,6 +54,11 @@ export abstract class ReviewableCard {
 		this._schedule = this._schedule.restored(data);
 	}
 
+	/** Forgets all progress; see `SrsSchedule.restarted`. */
+	restart(now?: string): void {
+		this._schedule = this._schedule.restarted(now);
+	}
+
 	abstract get pool(): CardPool;
 
 	/**

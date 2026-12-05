@@ -51,7 +51,7 @@ function isPlausibleBackendUrl(value: string): boolean {
 }
 
 export function SettingsPage() {
-	const { data, refresh } = useApp();
+	const { data, mnemonics, refresh } = useApp();
 	const navigate = useNavigate();
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const [lessonFormat, setLessonFormatState] = useState(getLessonFormat);
@@ -229,6 +229,29 @@ export function SettingsPage() {
 					onClick={() => navigate("/videos")}
 				>
 					Watch any of the original videos
+				</Button>
+			</section>
+
+			{/* Own mnemonics */}
+			<section className="space-y-2">
+				<h2
+					className="text-sm font-semibold"
+					style={{ color: "var(--color-text-muted)" }}
+				>
+					My Mnemonics
+				</h2>
+				<p className="text-sm" style={{ color: "var(--color-text-muted)" }}>
+					{mnemonics.count()} written. They are part of your progress backup;
+					this exports them on their own.
+				</p>
+				<Button
+					type="button"
+					disabled={mnemonics.count() === 0}
+					onClick={() =>
+						downloadProgress(mnemonics.exportJson(), "thai-mnemonics")
+					}
+				>
+					Export my mnemonics
 				</Button>
 			</section>
 

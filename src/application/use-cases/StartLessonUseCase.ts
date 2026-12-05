@@ -39,6 +39,8 @@ export class StartLessonUseCase {
 
 	completeScript(lessonNumber: number): void {
 		this.scriptService.completeLesson(lessonNumber);
+		// Words added early may now be spellable.
+		this.vocabService.reconcileCards();
 	}
 
 	unlearnScript(lessonNumber: number): void {
@@ -118,16 +120,14 @@ export class StartLessonUseCase {
 		return this.vocabService.getLearnedCount();
 	}
 
-	/**
-	 * Manually pull a word into the SRS system outside normal rank-window
-	 * progression. Returns false if it's not pullable (script not mastered,
-	 * already learned, or not a real word) or the apprentice cap blocks it.
-	 */
-	pullInVocabWord(thai: string): boolean {
-		const cards = this.vocabService.generateCardsForWord(thai);
-		if (!cards) return false;
-		this.vocabService.commitLessonCards(cards);
-		return true;
+	/** Takes out a word added from the dictionary. */
+	removeVocabWord(thai: string): boolean {
+		return this.vocabService.removeWord(thai);
+	}
+
+	/** Adds any dictionary word to review; see `VocabularyService.addWord`. */
+	addVocabWord(thai: string): boolean {
+		return this.vocabService.addWord(thai);
 	}
 
 	// --- Grammar lessons ---

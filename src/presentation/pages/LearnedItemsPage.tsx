@@ -10,8 +10,10 @@ import type {
 	VowelSummary,
 } from "../../domain/script/services/ScriptLessonService";
 import { SrsStage } from "../../domain/srs/value-objects/SrsStage";
+import { itemKeyOfCardId } from "../../domain/study/itemKey";
 import { ClassBadge } from "../components/atoms/ClassBadge";
 import { CardPager } from "../components/molecules/CardPager";
+import { ItemTools } from "../components/organisms/ItemTools";
 import {
 	MnemonicStory,
 	type StorySubject,
@@ -431,6 +433,11 @@ export function LearnedItemsPage() {
 						)}
 					</CardPager>
 					{storySubject && <MnemonicStory subject={storySubject} />}
+					{overrideCards[0] && (
+						<div className="mt-4">
+							<ItemTools itemKey={itemKeyOfCardId(overrideCards[0].id)} />
+						</div>
+					)}
 					{(selectedSymbol || selectedToneRule) && (
 						<>
 							<button
