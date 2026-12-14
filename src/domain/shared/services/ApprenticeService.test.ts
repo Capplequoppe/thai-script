@@ -135,6 +135,30 @@ describe("ApprenticeService", () => {
 		});
 	});
 
+	describe("getVocabApprenticeCount", () => {
+		it("counts a word once, though one of its cards prompts in English", () => {
+			cardRepo.save(
+				makeVocabCardWithWord("vocab:มา:thaiToEnglish", "มา", true),
+			);
+			cardRepo.save(
+				makeVocabCardWithWord("vocab:มา:englishToThai", "to come", true),
+			);
+
+			expect(service.getVocabApprenticeCount()).toBe(1);
+		});
+
+		it("counts two words apart when their English prompt is the same", () => {
+			cardRepo.save(
+				makeVocabCardWithWord("vocab:กิน:englishToThai", "to eat", true),
+			);
+			cardRepo.save(
+				makeVocabCardWithWord("vocab:ทาน:englishToThai", "to eat", true),
+			);
+
+			expect(service.getVocabApprenticeCount()).toBe(2);
+		});
+	});
+
 	describe("canStartLesson", () => {
 		it("returns true when count is below limit", () => {
 			expect(service.canStartLesson()).toBe(true);

@@ -22,8 +22,10 @@ export class VocabCard extends ReviewableCard {
 		return "vocab";
 	}
 
+	/** The Thai word, from the id: `promptWord` is English on some cards. */
 	get groupKey(): string {
-		return this.promptWord;
+		const [head, word] = this.id.split(":");
+		return head === "vocab" && word ? word : this.promptWord;
 	}
 
 	toDTO() {
