@@ -1185,9 +1185,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "temple",
 			shapeCue:
-				"Like ค, but with an extra flag-stroke planted on the roof — a pavilion flying its pennant on the temple grounds.",
+				"A roof ridge with a small flag hooked on top, standing over open pillars — the pavilion where monks rest, its pennant snapping above the ridge. It is ค's body with a flag-stroke added on the roof.",
 			soundCue:
-				"S — wind hissing through the open pavilion; the first of the temple's three s-letters.",
+				"A novice sweeps the pavilion floor with a long broom — sss, sss — and that hiss is the first sound of its name, sǎa-laa. First of the temple's three s-letters.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1206,9 +1206,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "temple",
 			shapeCue:
-				"Like บ, but crossed with an extra line — the hermit's staff laid across the bucket he carries up to the temple.",
+				"Like บ, but crossed with an extra line — the hermit's long staff laid across the basket he carries up the temple steps, his beard hanging over it.",
 			soundCue:
-				"S — the second temple s, whispered through the hermit's beard.",
+				"He raises a finger and shushes the courtyard — sshh — a whispered s, the second of the temple's three s-letters.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1227,9 +1227,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "temple",
 			shapeCue:
-				"Like ล, but crossed with an extra line — a tiger behind the temple gate, one bar across its arched tail.",
+				"Like ล, but crossed with an extra line — a tiger pacing behind the temple gate, one iron bar across its arched tail.",
 			soundCue:
-				"S — the everyday s of Thai text, hissed at the gate; third and busiest of the temple's s-letters.",
+				"The tiger hisses through the bars — sss — the everyday s of Thai writing, third and busiest of the temple's three s-letters.",
 		},
 	}),
 
@@ -1359,9 +1359,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "harbor",
 			shapeCue:
-				"Like น, but a whole ก-frame opens first, the loop arriving only at the end — the novice walking ahead of the mouse down the pier.",
+				"Like น, but a whole ก-style frame opens first and the loop arrives only at the end — the novice monk walking ahead along the pier with the mouse at his heels.",
 			soundCue:
-				"An n your ear cannot tell from น — a second n humming at the harbor.",
+				"He hums n under his breath, the very same n as the mouse's — two letters, one sound, so only the spelling tells them apart.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1382,7 +1382,7 @@ const consonants: ThaiConsonant[] = [
 			shapeCue:
 				"A frame flowing up to the right with a detached curl floating free underneath — a tall woman striding the harbour wall, her long hair streaming out behind her, one loose ringlet drifting down below the hem of her skirt.",
 			soundCue:
-				"A second gliding y, humming low; doubled inside a word it closes one syllable and opens the next.",
+				"She sings a long note across the water — yǐing — a gliding y, humming low; doubled inside a word it closes one syllable and opens the next.",
 		},
 	}),
 
@@ -1424,9 +1424,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "temple",
 			shapeCue:
-				"An upper จ-like curve floating over a separate footed base, head and curl beneath — the pedestal an image stands on in the temple hall.",
+				"A pointed curve floating over a separate footed base — a stone pedestal beneath a temple Buddha image, the curve the image's head and the base its plinth.",
 			soundCue:
-				"The same breathed th, raised on a pedestal — grand spellings favour it.",
+				"The statue is set down with a heavy breath — th, thǎan — the same breathed th as ถ, raised high on its pedestal; grand spellings favour it.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1445,9 +1445,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "market",
 			shapeCue:
-				"ด in regalia: the pointed bowl again, but its base line runs smooth into a loop hung below — a crown on its cushion at the silversmith's stall.",
+				"ด's pointed bowl again, but its base line runs smooth into a loop hung below — a pointed golden crown on its cushion at the silversmith's stall, the loop its dangling chain.",
 			soundCue:
-				"A plain d to the ear, twin of ด — kept for royal and Pali spellings, still flat, still mid.",
+				"The crown clunks down on the cushion with a dull d — chá-DAA — flat and unpuffed, the same d as ด, kept for royal and Pali spellings.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1466,9 +1466,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "market",
 			shapeCue:
-				"Like ฎ, but a bump is worked into the base line before the loop — the knuckle on the goad's shaft.",
+				"Like ฎ, but a bump is worked into the base line before the loop — the knuckle on the shaft of a cattle goad, its iron point lifted.",
 			soundCue:
-				"A flat unpuffed dt sharing duty with ต — rare, royal, and still market-plain.",
+				"The goad's tip taps the ground — dt, dt — bpà-DTÀK, flat and unpuffed, the same dt as ต; rare, royal, and still market-plain.",
 		},
 	}),
 
@@ -1489,9 +1489,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "harbor",
 			shapeCue:
-				"Like ท, but a bump swells just after the head, before the upright — Queen Montho herself on the quay in her tall gilded crown, shoulders squared where the soldier's back climbs straight.",
+				"Like ท, but a bump swells just after the head, before the upright — Queen Montho on the quay in her tall gilded crown, the bump its peak above her squared shoulders.",
 			soundCue:
-				"The breathy th of ท again — a palace name paying a rare call at the harbor.",
+				"Her name, Mon-tho, ends on a breathy th: she sighs \"thoh\" as she lifts her crown into place — the same th as ท, only rarer.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1510,9 +1510,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "harbor",
 			shapeCue:
-				"Opens as ต's notched bowl and closes into ม's shouldered loop — an elder stooped over two canes on the quay.",
+				"Opens as ต's notched shell and closes into น's looped tail — the turtle clambers onto the mouse and the pair hobble down the quay as one stooped old man, the shell his hunched back, the mouse's long tail his cane.",
 			soundCue:
-				"A breathy th, rare and unhurried — the elder's soft th, low by the water.",
+				"He lowers himself onto a crate with a breathy sigh — th, as in \"though\" — and that sigh is the start of his name, phûu-thâo.",
 		},
 	}),
 
@@ -1535,7 +1535,7 @@ const consonants: ThaiConsonant[] = [
 			shapeCue:
 				"Like พ, but the last stroke coils on into an extra curled tail — a star kite's tail snapping above the masts.",
 			soundCue:
-				"A second l, flown high on its kite string yet berthed low at the harbor.",
+				"The kite sings on its string — chu-LAA, laa, laa — an l carried up high on the wind, yet berthed low at the harbor.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1556,7 +1556,7 @@ const consonants: ThaiConsonant[] = [
 			shapeCue:
 				"Like ม, but an extra bumped curve swells in after the head — a ship's bell slung beside the mooring rope.",
 			soundCue:
-				"A breathy kh in harbor bronze — strike it and the note hums away low.",
+				"Strike it and it rings \"khang!\" — rá-KHANG — a breathy kh in harbor bronze, the note humming away low across the water.",
 		},
 	}),
 
@@ -1576,9 +1576,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "temple",
 			shapeCue:
-				"Like ข, but a notch cut into the top stroke — a bottle with a chipped rim, shelved in the temple storeroom.",
+				"Like ข, but a notch is cut into the top stroke — a bottle with a chipped rim, shelved in the temple storeroom.",
 			soundCue:
-				"A breathy kh no modern word still spells — everything it once held now pours from ข.",
+				"It is a quart bottle — khùat sounds like \"kwot\" — a breathy kh no modern word still spells; everything it once held now pours from ข.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1596,9 +1596,9 @@ const consonants: ThaiConsonant[] = [
 		sceneMnemonic: {
 			district: "harbor",
 			shapeCue:
-				"Like ค, but a notch cut into the top stroke — a retired stevedore in a dented cap, sitting out the day at the harbor.",
+				"Like ค, but a notch is cut into the top stroke — a retired stevedore in a dented cap, sitting out the day at the harbor.",
 			soundCue:
-				"A breathy kh retired from every modern spelling — the word for person sailed on with ค.",
+				"Khon means person, and he is every person who ever worked this quay — a breathy kh retired from modern spelling; ค took over the word.",
 		},
 	}),
 	ThaiConsonant.fromPlain({
@@ -1618,7 +1618,7 @@ const consonants: ThaiConsonant[] = [
 			shapeCue:
 				"A low arch first, then the taller ช-style stroke with its flicked tail — a sapling planted beside its stake at the harbor wall.",
 			soundCue:
-				"A breathy ch surviving in a handful of borrowed spellings — เฌอ itself is an old word for tree.",
+				"It is a cherry sapling, and chəə sounds like the start of \"cherry\" — a breathy ch; the letter survives in a handful of borrowed spellings.",
 		},
 	}),
 ];

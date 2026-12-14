@@ -213,7 +213,7 @@
 		"meaning": "pavilion",
 		"district": "temple",
 		"prompt": "An open wooden pavilion with a pointed roof, a single pennant planted upright on the roof ridge, in the courtyard of a Thai temple with tiered golden roofs and white walls.",
-		"narration": "The pavilion. [pause] High class, so it belongs up at the temple. [pause] Like the water buffalo's letter, but with an extra flag-stroke planted on the roof — a pavilion flying its pennant on the temple grounds. [pause] S — wind hissing through the open pavilion; the first of the temple's three s-letters."
+		"narration": "The pavilion. [pause] High class, so it belongs up at the temple. [pause] A roof ridge with a small flag hooked on top, standing over open pillars: the pavilion where monks rest, its pennant snapping above the ridge. It is the water buffalo's letter with a flag-stroke added on the roof. [pause] A novice sweeps the pavilion floor with a long broom, s, s, s, and that hiss is the first sound of its name. The first of the temple's three s-letters."
 	},
 	{
 		"id": "so-risi",
@@ -222,7 +222,7 @@
 		"meaning": "hermit",
 		"district": "temple",
 		"prompt": "A bearded hermit in a tiger-skin robe carrying a basket, his long wooden staff laid across it, in the courtyard of a Thai temple with tiered golden roofs and white walls.",
-		"narration": "The hermit. [pause] High class, so it belongs up at the temple. [pause] Like the leaf's letter, but crossed with an extra line — The hermit's staff laid across the bucket he carries up to the temple. [pause] S — The second temple s, whispered through the hermit's beard."
+		"narration": "The hermit. [pause] High class, so it belongs up at the temple. [pause] It is the leaf's letter, but crossed with an extra line: the hermit's long staff laid across the basket he carries up the temple steps, his beard hanging over it. [pause] He raises a finger and shushes the courtyard, shh, a whispered s. The second of the temple's three s-letters."
 	},
 	{
 		"id": "so-sia",
@@ -231,7 +231,7 @@
 		"meaning": "tiger",
 		"district": "temple",
 		"prompt": "A tiger pacing behind a temple gate, one iron bar crossing its arched tail, in the courtyard of a Thai temple with tiered golden roofs and white walls.",
-		"narration": "The tiger. [pause] High class, so it belongs up at the temple. [pause] Like the monkey's letter, but crossed with an extra line — a tiger behind the temple gate, one bar across its arched tail. [pause] S — The everyday s of Thai text, hissed at the gate; third and busiest of the temple's s-letters."
+		"narration": "The tiger. [pause] High class, so it belongs up at the temple. [pause] It is the monkey's letter, but crossed with an extra line: a tiger pacing behind the temple gate, one iron bar across its arched tail. [pause] The tiger hisses through the bars, sss. The everyday s of Thai writing, the third and busiest of the temple's three s-letters."
 	},
 	{
 		"id": "pho-phing",
@@ -285,7 +285,7 @@
 		"meaning": "novice monk",
 		"district": "harbor",
 		"prompt": "A young novice monk in orange robes walking ahead along the quay, a small mouse trotting behind him, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The novice monk. [pause] Low class, so it lives down at the harbour. [pause] Like the mouse's letter, but a whole frame like the chicken's letter opens first, the loop arriving only at the end — The novice walking ahead of the mouse along the quay. [pause] An n your ear cannot tell from the mouse's letter — a second n humming at the harbor."
+		"narration": "The novice monk. [pause] Low class, so it lives down at the harbour. [pause] It is the mouse's letter, but a whole frame like the chicken's letter opens first and the loop arrives only at the end: the novice monk walking ahead along the pier with the mouse at his heels. [pause] He hums n under his breath, the very same n as the mouse's. Two letters, one sound, so only the spelling tells them apart."
 	},
 	{
 		"id": "yo-ying",
@@ -294,7 +294,7 @@
 		"meaning": "woman/female",
 		"district": "harbor",
 		"prompt": "A tall woman striding along a harbour wall, her long black hair streaming out behind her, one loose ringlet drifting below the hem of her skirt, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The woman. [pause] Low class, so it lives down at the harbour. [pause] A frame flowing up to the right with a detached curl floating free underneath — a tall woman striding the harbour wall, her long hair streaming out behind her, one loose ringlet drifting down below the hem of her skirt. [pause] A second gliding y, humming low; doubled inside a word it closes one syllable and opens the next."
+		"narration": "The woman. [pause] Low class, so it lives down at the harbour. [pause] A frame flowing up to the right with a detached curl floating free underneath: a tall woman striding the harbour wall, her long hair streaming out behind her, one loose ringlet drifting down below the hem of her skirt. [pause] She sings a long note across the water, a gliding y, humming low. Doubled inside a word it closes one syllable and opens the next."
 	},
 	{
 		"id": "tho-thung",
@@ -312,7 +312,7 @@
 		"meaning": "base/platform",
 		"district": "temple",
 		"prompt": "A carved stone pedestal standing empty in a temple hall, an ornate curve floating above its footed base, in the courtyard of a Thai temple with tiered golden roofs and white walls.",
-		"narration": "The base. [pause] High class, so it belongs up at the temple. [pause] An upper curve like the plate's letter, floating over a separate footed base, head and curl beneath — The pedestal an image stands on in the temple hall. [pause] The same breathed th, raised on a pedestal — grand spellings favour it."
+		"narration": "The base. [pause] High class, so it belongs up at the temple. [pause] A pointed curve floating over a separate footed base: a stone pedestal beneath a temple Buddha image, the curve the image's head and the base its plinth. [pause] The statue is set down with a heavy breath, th, the name of the letter itself. The same breathed th as the bag's letter, raised high on a pedestal. Grand spellings favour it."
 	},
 	{
 		"id": "do-chada",
@@ -321,7 +321,7 @@
 		"meaning": "pointed crown/headdress",
 		"district": "market",
 		"prompt": "An ornate pointed golden Thai crown resting on a velvet cushion at a silversmith's stall, a loop of chain hanging below it, in a Thai open-air market of wooden stalls under striped awnings, baskets of produce around.",
-		"narration": "The pointed crown. [pause] Mid class, so you will find it in the market. [pause] The child's letter in regalia: the pointed bowl again, but its base line runs smooth into a loop hung below — a crown on its cushion at the silversmith's stall. [pause] A plain d to the ear, twin of the child's letter — kept for royal and Pali spellings, still flat, still mid."
+		"narration": "The pointed crown. [pause] Mid class, so you will find it in the market. [pause] It is the child's letter, but its base line runs smooth into a loop hung below: a pointed golden crown on its cushion at the silversmith's stall, the loop its dangling chain. [pause] The crown clunks down on the cushion with a dull d, flat and unpuffed, the same d as the child's letter, kept for royal and Pali spellings."
 	},
 	{
 		"id": "to-patak",
@@ -330,7 +330,7 @@
 		"meaning": "spear/goad",
 		"district": "market",
 		"prompt": "A long wooden cattle goad with an iron spear tip, a thick knuckle worked into the shaft near its base, in a Thai open-air market of wooden stalls under striped awnings, baskets of produce around.",
-		"narration": "The spear. [pause] Mid class, so you will find it in the market. [pause] Like the pointed crown's letter, but a bump is worked into the base line before the loop — The knuckle on the goad's shaft. [pause] A flat unpuffed dt sharing duty with the turtle's letter — rare, royal, and still market-plain."
+		"narration": "The spear. [pause] Mid class, so you will find it in the market. [pause] It is the pointed crown's letter, but a bump is worked into the base line before the loop: the knuckle on the shaft of a cattle goad, its iron point lifted. [pause] The goad's tip taps the ground, dt, dt, flat and unpuffed, the same sound as the turtle's letter. Rare, royal, and still market-plain."
 	},
 	{
 		"id": "tho-montho",
@@ -339,7 +339,7 @@
 		"meaning": "Montho (literary character)",
 		"district": "harbor",
 		"prompt": "Queen Montho in a tall gilded Thai crown and court dress standing on a quay, shoulders squared, chin raised, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The Montho (literary character). [pause] Low class, so it lives down at the harbour. [pause] Like the soldier's letter, but a bump swells just after the head, before the upright — Queen Montho herself on the quay in her tall gilded crown, shoulders squared where the soldier's back climbs straight. [pause] The breathy th of the soldier's letter again — a palace name paying a rare call at the harbor."
+		"narration": "The Montho (literary character). [pause] Low class, so it lives down at the harbour. [pause] It is the soldier's letter, but a bump swells just after the head, before the upright: Queen Montho on the quay in her tall gilded crown, the bump its peak above her squared shoulders. [pause] Her name ends on a breathy th: she sighs thoh as she lifts her crown into place. The same th as the soldier's letter, only rarer."
 	},
 	{
 		"id": "tho-phuthau",
@@ -347,8 +347,8 @@
 		"name": "ฒ ผู้เฒ่า",
 		"meaning": "elder/old man",
 		"district": "harbor",
-		"prompt": "A stooped elderly man leaning on two walking canes on a stone quay, back bent, face deeply lined, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The elder. [pause] Low class, so it lives down at the harbour. [pause] Opens as the turtle's letter's notched bowl and closes into the horse's letter's shouldered loop — an elder stooped over two canes on the quay. [pause] A breathy th, rare and unhurried — The elder's soft th, low by the water."
+		"prompt": "A stooped elderly man on a stone quay, his hunched back a domed turtle shell and his walking cane curling like a long mouse tail, a small turtle and a small brown mouse walking at his feet, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
+		"narration": "The elder. [pause] Low class, so it lives down at the harbour. [pause] The turtle's letter and the mouse's letter fused into one: a turtle clambers onto a mouse, and together they hobble along the quay as a stooped old man, the shell his hunched back, the mouse's long tail his cane. [pause] He lowers himself onto a crate with a breathy sigh, th, as in though. That sigh is the start of his name."
 	},
 	{
 		"id": "lo-jula",
@@ -357,7 +357,7 @@
 		"meaning": "star-shaped kite",
 		"district": "harbor",
 		"prompt": "A star-shaped kite high above the masts, its long tail snapping and coiling into an extra curl at the end, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The star-shaped kite. [pause] Low class, so it lives down at the harbour. [pause] Like the offering tray's letter, but the last stroke coils on into an extra curled tail — a star kite's tail snapping above the masts. [pause] A second l, flown high on its kite string yet berthed low at the harbor."
+		"narration": "The star-shaped kite. [pause] Low class, so it lives down at the harbour. [pause] It is the offering tray's letter, but the last stroke coils on into an extra curled tail: a star kite's tail snapping above the masts. [pause] The kite sings on its string, laa, laa, an l carried up high on the wind, yet berthed low at the harbor."
 	},
 	{
 		"id": "kho-rakhang",
@@ -366,7 +366,7 @@
 		"meaning": "bell",
 		"district": "harbor",
 		"prompt": "A big bronze ship's bell slung on a rope beside a mooring post, swinging mid-strike, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The bell. [pause] Low class, so it lives down at the harbour. [pause] Like the horse's letter, but an extra bumped curve swells in after the head — a ship's bell slung beside the mooring rope. [pause] A breathy kh in harbor bronze — strike it and the note hums away low."
+		"narration": "The bell. [pause] Low class, so it lives down at the harbour. [pause] It is the horse's letter, but an extra bumped curve swells in after the head: a ship's bell slung beside the mooring rope. [pause] Strike it and it rings khang, a breathy kh in harbor bronze, the note humming away low across the water."
 	},
 	{
 		"id": "khaaw-khuat",
@@ -375,7 +375,7 @@
 		"meaning": "bottle",
 		"district": "temple",
 		"prompt": "A glass bottle with a chipped rim standing on a dusty temple storeroom shelf, in the courtyard of a Thai temple with tiered golden roofs and white walls.",
-		"narration": "The bottle. [pause] High class, so it belongs up at the temple. [pause] Like the egg's letter, but a notch cut into the top stroke — a bottle with a chipped rim, shelved in the temple storeroom. [pause] A breathy kh no modern word still spells — everything it once held now pours from the egg's letter."
+		"narration": "The bottle. [pause] High class, so it belongs up at the temple. [pause] It is the egg's letter, but a notch is cut into the top stroke: a bottle with a chipped rim, shelved in the temple storeroom. [pause] It is a quart bottle, and its name sounds like quart, a breathy kh. No modern word still spells it; everything it once held now pours from the egg's letter."
 	},
 	{
 		"id": "khaaw-khon",
@@ -384,7 +384,7 @@
 		"meaning": "person",
 		"district": "harbor",
 		"prompt": "A weathered old person in a dented flat cap sitting on a crate watching the water, hands on his knees, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The person. [pause] Low class, so it lives down at the harbour. [pause] Like the water buffalo's letter, but a notch cut into the top stroke — a retired stevedore in a dented cap, sitting out the day at the harbor. [pause] A breathy kh retired from every modern spelling — The word for person sailed on with the water buffalo's letter."
+		"narration": "The person. [pause] Low class, so it lives down at the harbour. [pause] It is the water buffalo's letter, but a notch is cut into the top stroke: a retired stevedore in a dented cap, sitting out the day at the harbor. [pause] Its name means person, and he is every person who ever worked this quay. A breathy kh retired from modern spelling, as the water buffalo's letter took over the word."
 	},
 	{
 		"id": "chaaw-chooe",
@@ -393,6 +393,6 @@
 		"meaning": "tree",
 		"district": "harbor",
 		"prompt": "A young sapling tree tied to its supporting stake beside a harbour wall, one branch flicking up above the rest, on a fishing harbour quay, moored wooden longtail boats and drying nets behind.",
-		"narration": "The tree. [pause] Low class, so it lives down at the harbour. [pause] A low arch first, then the taller stroke of the elephant's letter, with its flicked tail — a sapling planted beside its stake at the harbor wall. [pause] A breathy ch surviving in a handful of borrowed spellings — and its own name is an old word for tree."
+		"narration": "The tree. [pause] Low class, so it lives down at the harbour. [pause] A low arch first, then the taller stroke of the elephant's letter, with its flicked tail: a sapling planted beside its stake at the harbor wall. [pause] It is a cherry sapling, and its name sounds like the start of cherry, a breathy ch. The letter survives in a handful of borrowed spellings."
 	}
 ]
