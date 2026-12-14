@@ -94,15 +94,16 @@ describe("generateSentenceCards", () => {
 		expect(lc!.choices).toContain("Come eat together");
 	});
 
-	it("sentence spelling card tiles are exactly the sentence's own characters, no distractors", () => {
+	it("sentence spelling card tiles are the sentence's own distinct characters, no distractors", () => {
 		const cards = generateSentenceCards(makeSentenceEntryWithAudio());
 		const sb = cards.find((c) => c.property === "sentenceBuilding");
 		expect(sb).toBeDefined();
 		expect(sb!.correctAnswer).toBe("มา กิน กัน");
 		expect(sb!.question).toBe("Come eat together");
 		expect(sb!.audioUrl).toBe("/audio/greet-001.mp3");
-		const sentenceChars = [..."มากินกัน"];
-		expect(sb!.choices.slice().sort()).toEqual(sentenceChars.slice().sort());
+		// One tile per distinct character, in alphabet order: a letter used
+		// twice is tapped twice, so the tiles do not give away how often.
+		expect(sb!.choices).toEqual([..."กนมัาิ"]);
 	});
 
 	it("sentence spelling card is generated even without audio or distractor data", () => {
@@ -112,8 +113,9 @@ describe("generateSentenceCards", () => {
 		expect(sb!.correctAnswer).toBe("มา กิน กัน");
 		expect(sb!.question).toBe("Come eat together");
 		expect(sb!.audioUrl).toBeUndefined();
-		const sentenceChars = [..."มากินกัน"];
-		expect(sb!.choices.slice().sort()).toEqual(sentenceChars.slice().sort());
+		// One tile per distinct character, in alphabet order: a letter used
+		// twice is tapped twice, so the tiles do not give away how often.
+		expect(sb!.choices).toEqual([..."กนมัาิ"]);
 	});
 
 	it("self-validation card is flashcard style with no choices", () => {

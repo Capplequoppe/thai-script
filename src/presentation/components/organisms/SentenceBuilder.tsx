@@ -153,8 +153,8 @@ export function SentenceBuilder({ card, onAnswer }: SentenceBuilderProps) {
 
 			{/* Character grid */}
 			<div className="flex flex-wrap gap-2 justify-center">
-				{/* Alphabet order, also for cards saved with shuffled tiles. */}
-				{orderThaiTiles(card.choices).map((choice, i) => (
+				{/* Alphabet order, one tile per letter, also for cards saved before that. */}
+				{orderThaiTiles([...new Set(card.choices)]).map((choice, i) => (
 					<button
 						// biome-ignore lint/suspicious/noArrayIndexKey: choices is a fixed tile pool for this card, index keeps each tile stable
 						key={`${choice}-${i}`}
