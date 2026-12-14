@@ -31,18 +31,37 @@ describe("CustomWordsPanel", () => {
 		expect(screen.getByRole("alert").textContent).toMatch(/no Thai letters/);
 	});
 
-	it("previews and imports pasted rows", () => {
+	it("previews and imports a chosen file", async () => {
 		const app = renderWithApp(<CustomWordsPanel />);
-		fireEvent.change(screen.getByLabelText("Words to import"), {
-			target: { value: "ใบสั่งซื้อ,purchase order\nงบดุล,balance sheet\nbad,row" },
+		const file = new File(
+			[
+				"ใบสั่งซื้อ,purchase order,,n\nงบดุล,balance sheet,,noun,5\nbad,row\nกขค,x,,wizard",
+			],
+			"words.csv",
+		);
+		fireEvent.change(screen.getByLabelText("Choose a file of words"), {
+			target: { files: [file] },
 		});
 
 		expect(
-			screen.getByText(/2 ready to import, 1 with a problem/),
+			await screen.findByText(/2 ready to import, 2 with a problem/),
 		).toBeTruthy();
+		expect(screen.getByText(/unknown word class "wizard"/)).toBeTruthy();
 		fireEvent.click(screen.getByRole("button", { name: "Import 2 words" }));
 
 		expect(app.app.value.customWords.count()).toBe(2);
-		expect(screen.getByText(/Added 2, updated 0, skipped 1/)).toBeTruthy();
+		expect(
+			app.app.value.customWords.list().find((w) => w.thai === "งบดุล")
+				?.wordClass,
+		).toBe("n");
+	});
+
+	it("offers word classes as a list, not free text", () => {
+		renderWithApp(<CustomWordsPanel />);
+
+		expect(screen.getByLabelText("Word class (optional)").tagName).toBe(
+			"SELECT",
+		);
+		expect(screen.queryByLabelText("Words to import")).toBeNull();
 	});
 });

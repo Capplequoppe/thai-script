@@ -1,3 +1,4 @@
+import { orderThaiTiles } from "../../shared/orderThaiTiles";
 import {
 	SENTENCE_LEARNING_STEPS,
 	type SrsDataDTO,
@@ -71,7 +72,9 @@ export function generateSentenceCards(entry: SentenceEntry): SentenceCard[] {
 	// audio, since most sentences have none; when audio does exist it's
 	// offered as an optional replay, not a requirement to generate the card.
 	{
-		const sentenceChars = shuffle([...entry.thai].filter((ch) => ch !== " "));
+		const sentenceChars = orderThaiTiles(
+			[...entry.thai].filter((ch) => ch !== " "),
+		);
 		cards.push({
 			id: `sentence:${entry.id}:sentenceBuilding`,
 			sentenceId: entry.id,

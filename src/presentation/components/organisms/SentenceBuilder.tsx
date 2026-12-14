@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/presentation/components/ui/button";
+import { orderThaiTiles } from "../../../domain/shared/orderThaiTiles";
 import { useResetOnCardChange } from "../../hooks/useResetOnCardChange";
 import { MyMnemonicNote } from "./ItemTools";
 
@@ -152,7 +153,8 @@ export function SentenceBuilder({ card, onAnswer }: SentenceBuilderProps) {
 
 			{/* Character grid */}
 			<div className="flex flex-wrap gap-2 justify-center">
-				{card.choices.map((choice, i) => (
+				{/* Alphabet order, also for cards saved with shuffled tiles. */}
+				{orderThaiTiles(card.choices).map((choice, i) => (
 					<button
 						// biome-ignore lint/suspicious/noArrayIndexKey: choices is a fixed tile pool for this card, index keeps each tile stable
 						key={`${choice}-${i}`}

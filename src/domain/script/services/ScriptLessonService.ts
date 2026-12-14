@@ -4,6 +4,7 @@ import type { ApprenticeService } from "../../shared/services/ApprenticeService"
 import { reconcileGeneratedCards } from "../../shared/services/reconcileCards";
 import type { PropertyCard } from "../../shared/types";
 import { SrsSchedule } from "../../srs/value-objects/SrsSchedule";
+import type { SrsStage } from "../../srs/value-objects/SrsStage";
 import {
 	type LessonSequenceEntry,
 	lessonSequence,
@@ -150,6 +151,24 @@ export class LearningService {
 			return null;
 		}
 
+		const lessonMeta = this.checkStartable(lessonNumber);
+
+		const cards = generateCardsForLesson(lessonNumber);
+		const entities = cards.map(toEntity);
+
+		this.cardRepo.saveAll(entities);
+		this.stateRepo.setCurrentLesson(lessonNumber);
+
+		return {
+			lessonNumber,
+			title: lessonMeta.title,
+			focus: lessonMeta.focus,
+			cards,
+		};
+	}
+
+	/** Throws unless the lesson can be started now; returns its metadata. */
+	private checkStartable(lessonNumber: number) {
 		const completedLessons = this.stateRepo.getCompletedLessons();
 
 		if (completedLessons.includes(lessonNumber)) {
@@ -175,19 +194,20 @@ export class LearningService {
 
 		const lessonMeta = lessons.find((l) => l.number === entry.legacyNumber);
 		if (!lessonMeta) throw new Error(`Lesson ${lessonNumber} not found`);
+		return lessonMeta;
+	}
 
-		const cards = generateCardsForLesson(lessonNumber);
-		const entities = cards.map(toEntity);
-
+	/**
+	 * For a learner who already knows a lesson: its cards are created at
+	 * `stage` and the lesson is completed, so the next one opens. Ignores the
+	 * apprentice cap, as nothing is left in learning.
+	 */
+	skipLesson(lessonNumber: number, stage: SrsStage): void {
+		this.checkStartable(lessonNumber);
+		const entities = generateCardsForLesson(lessonNumber).map(toEntity);
+		for (const card of entities) card.overrideStage(stage);
 		this.cardRepo.saveAll(entities);
-		this.stateRepo.setCurrentLesson(lessonNumber);
-
-		return {
-			lessonNumber,
-			title: lessonMeta.title,
-			focus: lessonMeta.focus,
-			cards,
-		};
+		this.completeLesson(lessonNumber);
 	}
 
 	completeLesson(lessonNumber: number): void {

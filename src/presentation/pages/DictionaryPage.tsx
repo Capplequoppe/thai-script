@@ -286,7 +286,7 @@ export function DictionaryPage() {
 				<>
 					{/* Scope — learned ⊆ unlocked ⊆ all */}
 					<div
-						className="flex gap-1 rounded-xl p-1"
+						className="flex gap-1 rounded-xl p-1 overflow-x-auto"
 						style={{ background: "var(--color-surface-2)" }}
 					>
 						{SCOPES.map(({ key, label }) => (
@@ -295,7 +295,7 @@ export function DictionaryPage() {
 								key={key}
 								onClick={() => setScope(key)}
 								aria-pressed={scope === key}
-								className="flex-1 py-1.5 px-3 rounded-lg text-sm font-medium transition-colors"
+								className="flex-1 flex-shrink-0 whitespace-nowrap py-1.5 px-3 rounded-lg text-sm font-medium transition-colors"
 								style={
 									scope === key
 										? {

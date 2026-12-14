@@ -16,6 +16,30 @@ export interface WordProblem {
 	message: string;
 }
 
+/** The classes the dictionary uses, by their stored code. */
+export const WORD_CLASSES: readonly { code: string; label: string }[] = [
+	{ code: "n", label: "Noun" },
+	{ code: "v", label: "Verb" },
+	{ code: "adj", label: "Adjective" },
+	{ code: "adv", label: "Adverb" },
+	{ code: "pron", label: "Pronoun" },
+	{ code: "prep", label: "Preposition" },
+	{ code: "conj", label: "Conjunction" },
+	{ code: "part", label: "Particle" },
+	{ code: "det", label: "Determiner" },
+	{ code: "clf", label: "Classifier" },
+	{ code: "aux", label: "Auxiliary" },
+];
+
+/** A code or a full name ("noun") to the code; "" when it is neither. */
+export function normaliseWordClass(value: string | undefined): string {
+	const v = (value ?? "").trim().toLowerCase();
+	return (
+		WORD_CLASSES.find((c) => c.code === v || c.label.toLowerCase() === v)
+			?.code ?? ""
+	);
+}
+
 const MAX_THAI = 60;
 const MAX_TEXT = 120;
 const THAI_LETTER = /[ก-๛]/;
@@ -35,12 +59,20 @@ export function wordProblem(input: CustomWordInput): string | null {
 	if ((input.romanization ?? "").length > MAX_TEXT) {
 		return `"${thai}": romanization too long.`;
 	}
+	if (input.wordClass?.trim() && !normaliseWordClass(input.wordClass)) {
+		return `"${thai}": unknown word class "${input.wordClass.trim()}".`;
+	}
 	const rank = input.rank;
 	if (rank != null && (!Number.isInteger(rank) || rank < 0)) {
 		return `"${thai}": rank must be a whole number, 0 or more.`;
 	}
 	return null;
 }
+
+/** What the bulk import expects, for the learner to fill in. */
+export const CUSTOM_WORDS_TEMPLATE = `\uFEFFthai,english,romanization,class,rank
+ใบสั่งซื้อ,purchase order,bai sàng súue,n,400
+`;
 
 /** Splits delimited text into rows, honouring "quoted, fields" and "" escapes. */
 function splitRows(text: string, delimiter: string): string[][] {

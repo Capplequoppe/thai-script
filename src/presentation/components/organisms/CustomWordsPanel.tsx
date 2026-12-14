@@ -2,8 +2,11 @@ import { useRef, useState } from "react";
 import { Button } from "@/presentation/components/ui/button";
 import type { ImportResult } from "../../../domain/vocabulary/services/CustomWordService";
 import {
+	CUSTOM_WORDS_TEMPLATE,
 	type CustomWordInput,
+	normaliseWordClass,
 	parseCustomWords,
+	WORD_CLASSES,
 	type WordProblem,
 } from "../../../domain/vocabulary/services/customWordFile";
 import { useApp } from "../../hooks/useApp";
@@ -67,7 +70,6 @@ export function CustomWordsPanel() {
 	const [draft, setDraft] = useState<Draft>(EMPTY);
 	const [editing, setEditing] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	const [bulk, setBulk] = useState("");
 	const [preview, setPreview] = useState<{
 		words: CustomWordInput[];
 		problems: WordProblem[];
@@ -103,13 +105,12 @@ export function CustomWordsPanel() {
 			thai: w.thai,
 			english: w.english,
 			romanization: w.romanization,
-			wordClass: w.wordClass,
+			wordClass: normaliseWordClass(w.wordClass),
 			rank: w.rank === null ? "" : String(w.rank),
 		});
 	}
 
 	function check(text: string) {
-		setBulk(text);
 		setResult(null);
 		setPreview(text.trim() ? parseCustomWords(text) : null);
 	}
@@ -125,7 +126,6 @@ export function CustomWordsPanel() {
 	function runImport() {
 		if (!preview) return;
 		setResult(customWords.importWords(preview.words, preview.problems));
-		setBulk("");
 		setPreview(null);
 		if (fileRef.current) fileRef.current.value = "";
 		refresh();
@@ -172,14 +172,20 @@ export function CustomWordsPanel() {
 				</Label>
 				<div className="grid grid-cols-2 gap-3">
 					<Label text="Word class (optional)" htmlFor="cw-wordClass">
-						<input
+						<select
 							id="cw-wordClass"
 							className={FIELD}
 							style={FIELD_STYLE}
-							placeholder="noun"
 							value={draft.wordClass}
 							onChange={(e) => set("wordClass", e.target.value)}
-						/>
+						>
+							<option value="">None</option>
+							{WORD_CLASSES.map((c) => (
+								<option key={c.code} value={c.code}>
+									{c.label}
+								</option>
+							))}
+						</select>
 					</Label>
 					<Label text="Introduce at rank (optional)" htmlFor="cw-rank">
 						<input
@@ -230,19 +236,23 @@ export function CustomWordsPanel() {
 			<section className="space-y-3">
 				<h2 className="text-sm font-semibold">Import many words</h2>
 				<p className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-					Paste rows or choose a file: one word per line as Thai, meaning,
-					romanization, class, rank, separated by commas, semicolons or tabs. A
-					first line naming the columns also works, as does a file exported from
-					here. Words you already have are updated.
+					Choose a CSV, TSV or JSON file with one word per row: Thai, meaning,
+					romanization, class, rank. A first row naming the columns also works,
+					as does a file exported from here. Words you already have are updated.
 				</p>
-				<textarea
-					aria-label="Words to import"
-					className={`${FIELD} min-h-28 thai`}
-					style={FIELD_STYLE}
-					placeholder={"ใบสั่งซื้อ,purchase order,bai sàng súue,noun,400"}
-					value={bulk}
-					onChange={(e) => check(e.target.value)}
-				/>
+				<Button
+					type="button"
+					variant="secondary"
+					onClick={() =>
+						downloadText(
+							CUSTOM_WORDS_TEMPLATE,
+							"thai-custom-words-template.csv",
+							"text/csv",
+						)
+					}
+				>
+					Download a template
+				</Button>
 				<input
 					ref={fileRef}
 					type="file"

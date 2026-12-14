@@ -7,6 +7,7 @@ import type { VocabEntry } from "../types";
 import {
 	type CustomWordInput,
 	customWordsToCsv,
+	normaliseWordClass,
 	type WordProblem,
 	wordProblem,
 } from "./customWordFile";
@@ -25,7 +26,8 @@ export function customWordEntry(word: CustomWord): VocabEntry {
 	return {
 		thai: word.thai,
 		romanization: word.romanization,
-		word_class: word.wordClass,
+		// Words saved while the class was free text may hold "noun" and the like.
+		word_class: normaliseWordClass(word.wordClass),
 		english: word.english,
 		// Rank 0 is "as soon as it can be read": always inside the window.
 		rank: word.rank ?? 0,
@@ -201,7 +203,7 @@ export class CustomWordService {
 			thai: input.thai.trim(),
 			english: input.english.trim(),
 			romanization: (input.romanization ?? "").trim(),
-			wordClass: (input.wordClass ?? "").trim(),
+			wordClass: normaliseWordClass(input.wordClass),
 			rank: input.rank ?? null,
 			updatedAt: now,
 		};

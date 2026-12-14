@@ -18,6 +18,7 @@ import { getLessonFormat } from "../../infrastructure/settings/LessonFormatSetti
 import { SectionHeader } from "../components/atoms/SectionHeader";
 import { SessionStatGrid } from "../components/molecules/SessionStatGrid";
 import { AchievementBadge } from "../components/organisms/AchievementBadge";
+import { LessonGlance } from "../components/organisms/LessonGlance";
 import { LessonIntro } from "../components/organisms/LessonIntro";
 import { MultipleChoice } from "../components/organisms/MultipleChoice";
 import { useApp } from "../hooks/useApp";
@@ -194,6 +195,22 @@ export function LessonPage() {
 							</button>
 						</p>
 					)}
+				{!revisiting && (
+					<LessonGlance
+						summary={summary}
+						onSkip={(stage) => {
+							try {
+								lesson.skipScript(num, stage);
+							} catch (e) {
+								setBlockedMessage((e as Error).message);
+								return;
+							}
+							refresh();
+							const next = lesson.getNextScript();
+							navigate(next ? `/lesson/${next}` : "/");
+						}}
+					/>
+				)}
 				<LessonIntro
 					finishLabel={
 						revisiting ? "Done" : nothingToQuiz ? "Finish lesson" : undefined

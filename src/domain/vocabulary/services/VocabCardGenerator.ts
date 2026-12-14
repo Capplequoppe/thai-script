@@ -1,5 +1,6 @@
 import { consonants, vowels } from "../../script/data/symbols";
 import { normalizeFinalSound } from "../../script/services/ScriptCardGenerator";
+import { orderThaiTiles } from "../../shared/orderThaiTiles";
 import { SrsSchedule } from "../../srs/value-objects/SrsSchedule";
 import type { VocabEntry, VocabularyCard } from "../types";
 import { toneRuleComponentsOf } from "./toneRuleComponents";
@@ -183,12 +184,8 @@ function generateSpellingChoices(
 		if (distractors.size >= MIN_DISTRACTORS) break;
 	}
 
-	// Shuffle
-	const choices = [...wordCharSet, ...distractors];
-	for (let i = choices.length - 1; i > 0; i--) {
-		const j = Math.floor(Math.random() * (i + 1));
-		[choices[i], choices[j]] = [choices[j] as string, choices[i] as string];
-	}
+	// Always the alphabet's order, so a letter is easy to find.
+	const choices = orderThaiTiles([...wordCharSet, ...distractors]);
 	return choices;
 }
 

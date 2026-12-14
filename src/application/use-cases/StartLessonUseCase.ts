@@ -16,6 +16,7 @@ import type {
 	SentenceLessonSummary,
 } from "../../domain/sentence/types";
 import type { PropertyCard } from "../../domain/shared/types";
+import type { SrsStage } from "../../domain/srs/value-objects/SrsStage";
 import type { VocabularyService } from "../../domain/vocabulary/services/VocabularyLessonService";
 import type {
 	VocabEntry,
@@ -40,6 +41,12 @@ export class StartLessonUseCase {
 	completeScript(lessonNumber: number): void {
 		this.scriptService.completeLesson(lessonNumber);
 		// Words added early may now be spellable.
+		this.vocabService.reconcileCards();
+	}
+
+	/** For a learner who already knows the lesson; see `LearningService.skipLesson`. */
+	skipScript(lessonNumber: number, stage: SrsStage): void {
+		this.scriptService.skipLesson(lessonNumber, stage);
 		this.vocabService.reconcileCards();
 	}
 
