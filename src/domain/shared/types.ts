@@ -183,6 +183,21 @@ export interface CustomMnemonic {
 	updatedAt: string;
 }
 
+/** A word the learner added to the vocabulary list themselves. */
+export interface CustomWord {
+	thai: string;
+	english: string;
+	romanization: string;
+	/** Free text such as "noun"; empty when not given. */
+	wordClass: string;
+	/**
+	 * The frequency rank this word is treated as having, which decides when
+	 * it is introduced. `null` means as soon as its letters have been taught.
+	 */
+	rank: number | null;
+	updatedAt: string;
+}
+
 /** Persisted cards of drilled items, by pool and card id. */
 export type DrillCards = Partial<
 	Record<
@@ -220,6 +235,8 @@ export interface LearnerState {
 	drills?: DrillCards;
 	/** Words the learner added from the dictionary: Thai → when. */
 	myWords?: Record<string, string>;
+	/** Words the learner wrote into the vocabulary list, by Thai spelling. */
+	customWords?: Record<string, CustomWord>;
 	/**
 	 * Which identity space the lesson stores above are written in.
 	 *

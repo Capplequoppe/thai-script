@@ -46,6 +46,7 @@ import { CustomMnemonicService } from "../../domain/study/CustomMnemonicService"
 import { DrillService } from "../../domain/study/DrillService";
 import toneMinimalPairData from "../../domain/vocabulary/data/tone-minimal-pairs.json";
 import vocabularyData from "../../domain/vocabulary/data/vocabulary.json";
+import { CustomWordService } from "../../domain/vocabulary/services/CustomWordService";
 import { VocabularyService } from "../../domain/vocabulary/services/VocabularyLessonService";
 import type {
 	ToneMinimalPairGroup,
@@ -70,6 +71,15 @@ import { snapshotState } from "./snapshotState";
 const storage = new LocalStorageAdapter();
 const cardRepo = new StorageCardRepository(storage);
 const stateRepo = new StorageLearnerStateRepository(storage);
+// One array behind every service that reads vocabulary; the learner's own
+// words are put into it, here and whenever they change.
+const allVocabulary: VocabEntry[] = [...(vocabularyData as VocabEntry[])];
+const customWordService = new CustomWordService(
+	stateRepo,
+	cardRepo,
+	allVocabulary,
+);
+customWordService.load();
 const mnemonicService = new CustomMnemonicService(stateRepo);
 const drillService = new DrillService(
 	cardRepo,
@@ -97,14 +107,14 @@ const reviewService = new ReviewService(cardRepo, stateRepo, {
 const vocabularyService = new VocabularyService(
 	cardRepo,
 	stateRepo,
-	vocabularyData as VocabEntry[],
+	allVocabulary,
 	apprenticeService,
 );
 const grammarService = new GrammarService(
 	cardRepo,
 	grammarData as unknown as GrammarEntry[],
 	apprenticeService,
-	vocabularyData as VocabEntry[],
+	allVocabulary,
 );
 const sentenceService = new SentenceService(
 	cardRepo,
@@ -150,10 +160,7 @@ const recoveryService = new RecoveryService(
 		"thai-recovery-snapshot",
 		isRecoverySnapshot,
 	),
-	courseOrderFor(
-		vocabularyData as VocabEntry[],
-		grammarData as unknown as GrammarEntry[],
-	),
+	courseOrderFor(allVocabulary, grammarData as unknown as GrammarEntry[]),
 );
 // Game history lives under its own localStorage key, never inside
 // `thai-srs-state` — a practice log must survive an SRS reset (CONTEXT.md).
@@ -167,14 +174,14 @@ const gameUseCase = new PlayGameUseCase(
 	new GameItemSelectionService(
 		[
 			new SymbolGameItemSource(cardRepo),
-			new WordGameItemSource(cardRepo, vocabularyData as VocabEntry[]),
+			new WordGameItemSource(cardRepo, allVocabulary),
 			new SentenceGameItemSource(
 				cardRepo,
 				sentenceData as unknown as SentenceEntry[],
 			),
 		],
 		cardRepo,
-		new ToneGameItemSource(cardRepo, vocabularyData as VocabEntry[]),
+		new ToneGameItemSource(cardRepo, allVocabulary),
 	),
 	gameHistoryRepo,
 	// Read-only, and read fresh per round: what is unlocked changes as the
@@ -187,7 +194,7 @@ const gameUseCase = new PlayGameUseCase(
 	// pairs.py` for why neither `romanization` nor `syllables` can decide it.
 	new MinimalPairGameItemSource(
 		cardRepo,
-		vocabularyData as VocabEntry[],
+		allVocabulary,
 		toneMinimalPairData as ToneMinimalPairGroup[],
 	),
 );
@@ -202,6 +209,7 @@ export interface AppContextValue {
 	items: ManageItemsUseCase;
 	recovery: RecoveryService;
 	mnemonics: CustomMnemonicService;
+	customWords: CustomWordService;
 	drill: DrillService;
 	vocab: VocabularyService;
 	sentence: SentenceService;
@@ -254,6 +262,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 			items: itemsUseCase,
 			recovery: recoveryService,
 			mnemonics: mnemonicService,
+			customWords: customWordService,
 			drill: drillService,
 			vocab: vocabularyService,
 			sentence: sentenceService,

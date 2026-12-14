@@ -7,6 +7,7 @@ import { DEFAULT_APPRENTICE_LIMITS } from "../../domain/shared/services/Apprenti
 import type {
 	ApprenticeLimits,
 	CustomMnemonic,
+	CustomWord,
 	PendingCatchUp,
 	SessionSummary,
 } from "../../domain/shared/types";
@@ -150,6 +151,19 @@ export class StorageLearnerStateRepository implements LearnerStateRepository {
 		const myWords = { ...state.myWords };
 		delete myWords[thai];
 		state.myWords = myWords;
+		this.storage.save(state);
+	}
+
+	getCustomWords(): Record<string, CustomWord> {
+		return this.storage.load().customWords ?? {};
+	}
+
+	setCustomWord(thai: string, word: CustomWord | null): void {
+		const state = this.storage.load();
+		const words = { ...state.customWords };
+		if (word) words[thai] = word;
+		else delete words[thai];
+		state.customWords = words;
 		this.storage.save(state);
 	}
 

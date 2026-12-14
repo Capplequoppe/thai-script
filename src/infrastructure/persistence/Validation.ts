@@ -112,7 +112,12 @@ export function validateLearnerStateDetailed(data: unknown): ValidationResult {
 		}
 	}
 
-	for (const field of ["customMnemonics", "drills", "myWords"] as const) {
+	for (const field of [
+		"customMnemonics",
+		"drills",
+		"myWords",
+		"customWords",
+	] as const) {
 		const value = obj[field];
 		if (
 			value !== undefined &&
@@ -135,6 +140,29 @@ export function validateLearnerStateDetailed(data: unknown): ValidationResult {
 			return {
 				ok: false,
 				reason: `customMnemonics[${JSON.stringify(key)}]: expected text and updatedAt`,
+			};
+		}
+	}
+
+	for (const [key, entry] of Object.entries(
+		(obj.customWords ?? {}) as Record<string, unknown>,
+	)) {
+		const w = entry as Record<string, unknown> | null;
+		const text = (v: unknown) => typeof v === "string";
+		if (
+			!w ||
+			!text(w.thai) ||
+			w.thai !== key ||
+			key.includes(":") ||
+			!text(w.english) ||
+			!text(w.romanization) ||
+			!text(w.wordClass) ||
+			!text(w.updatedAt) ||
+			(w.rank !== null && (typeof w.rank !== "number" || w.rank < 0))
+		) {
+			return {
+				ok: false,
+				reason: `customWords[${JSON.stringify(key)}]: expected a word with thai, english, romanization, wordClass, rank and updatedAt`,
 			};
 		}
 	}

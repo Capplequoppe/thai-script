@@ -1,6 +1,7 @@
 import { CardPools } from "../../domain/shared/CardPool";
 import type {
 	CustomMnemonic,
+	CustomWord,
 	DrillCards,
 	LearnerState,
 	PendingCatchUp,
@@ -30,6 +31,18 @@ function mergeMnemonics(
 	for (const [key, mine] of Object.entries(current)) {
 		const theirs = merged[key];
 		if (!theirs || mine.updatedAt >= theirs.updatedAt) merged[key] = mine;
+	}
+	return merged;
+}
+
+function mergeCustomWords(
+	current: Record<string, CustomWord> = {},
+	incoming: Record<string, CustomWord> = {},
+): Record<string, CustomWord> {
+	const merged = { ...incoming };
+	for (const [thai, mine] of Object.entries(current)) {
+		const theirs = merged[thai];
+		if (!theirs || mine.updatedAt >= theirs.updatedAt) merged[thai] = mine;
 	}
 	return merged;
 }
@@ -153,6 +166,9 @@ export function mergeLearnerStates(
 		}),
 		...((current.drills || incoming.drills) && {
 			drills: mergeDrills(current.drills, incoming.drills),
+		}),
+		...((current.customWords || incoming.customWords) && {
+			customWords: mergeCustomWords(current.customWords, incoming.customWords),
 		}),
 		...((current.myWords || incoming.myWords) && {
 			myWords: { ...incoming.myWords, ...current.myWords },

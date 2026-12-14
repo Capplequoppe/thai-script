@@ -90,6 +90,7 @@ import { DrillService } from "../../domain/study/DrillService";
 import toneMinimalPairData from "../../domain/vocabulary/data/tone-minimal-pairs.json";
 import vocabularyData from "../../domain/vocabulary/data/vocabulary.json";
 import { VocabCard } from "../../domain/vocabulary/entities/VocabCard";
+import { CustomWordService } from "../../domain/vocabulary/services/CustomWordService";
 import { toneSyllablesOf } from "../../domain/vocabulary/services/toneSyllables";
 import { VocabularyService } from "../../domain/vocabulary/services/VocabularyLessonService";
 import type {
@@ -857,6 +858,13 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 	const storage = new InMemoryStorage();
 	const cardRepo = new StorageCardRepository(storage);
 	const stateRepo = new StorageLearnerStateRepository(storage);
+	const allVocabulary: VocabEntry[] = [...(vocabularyData as VocabEntry[])];
+	const customWordService = new CustomWordService(
+		stateRepo,
+		cardRepo,
+		allVocabulary,
+	);
+	customWordService.load();
 	const apprenticeService = new ApprenticeService(
 		cardRepo,
 		MAX_APPRENTICE_ITEMS,
@@ -878,14 +886,14 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 	const vocabularyService = new VocabularyService(
 		cardRepo,
 		stateRepo,
-		vocabularyData as VocabEntry[],
+		allVocabulary,
 		apprenticeService,
 	);
 	const grammarService = new GrammarService(
 		cardRepo,
 		grammarData as unknown as GrammarEntry[],
 		apprenticeService,
-		vocabularyData as VocabEntry[],
+		allVocabulary,
 	);
 	const sentenceService = new SentenceService(
 		cardRepo,
@@ -910,14 +918,14 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 		new GameItemSelectionService(
 			[
 				new SymbolGameItemSource(cardRepo),
-				new WordGameItemSource(cardRepo, vocabularyData as VocabEntry[]),
+				new WordGameItemSource(cardRepo, allVocabulary),
 				new SentenceGameItemSource(
 					cardRepo,
 					sentenceData as unknown as SentenceEntry[],
 				),
 			],
 			cardRepo,
-			new ToneGameItemSource(cardRepo, vocabularyData as VocabEntry[]),
+			new ToneGameItemSource(cardRepo, allVocabulary),
 		),
 		new StorageGameHistoryRepository(historyStore),
 		// The real `GrammarService`, exactly as `AppContext.tsx` wires it — a
@@ -930,7 +938,7 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 		// question than the app does.
 		new MinimalPairGameItemSource(
 			cardRepo,
-			vocabularyData as VocabEntry[],
+			allVocabulary,
 			toneMinimalPairData as ToneMinimalPairGroup[],
 		),
 	);
@@ -958,12 +966,10 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 		recovery: new RecoveryService(
 			cardRepo,
 			new InMemoryJsonStore<RecoverySnapshot | null>(),
-			courseOrderFor(
-				vocabularyData as VocabEntry[],
-				grammarData as unknown as GrammarEntry[],
-			),
+			courseOrderFor(allVocabulary, grammarData as unknown as GrammarEntry[]),
 		),
 		mnemonics: new CustomMnemonicService(stateRepo),
+		customWords: customWordService,
 		drill: new DrillService(
 			cardRepo,
 			new StorageCardRepository(storage, getDrillDict),

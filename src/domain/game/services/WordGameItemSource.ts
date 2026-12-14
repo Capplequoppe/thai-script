@@ -46,18 +46,20 @@ function thaiWordFromCardId(id: string): string | null {
 export class WordGameItemSource implements GameItemSource {
 	readonly pool: GameCardPool = "vocab";
 
-	private readonly wordsByThai: ReadonlyMap<string, VocabEntry>;
-
 	constructor(
 		private readonly cards: CardRepository,
-		words: readonly VocabEntry[],
-	) {
-		this.wordsByThai = new Map(words.map((word) => [word.thai, word]));
+		private readonly words: readonly VocabEntry[],
+	) {}
+
+	/** Read per round: the learner can add words while the app is open. */
+	private get wordsByThai(): ReadonlyMap<string, VocabEntry> {
+		return new Map(this.words.map((word) => [word.thai, word]));
 	}
 
 	eligibleContent(): GameItemContent[] {
 		const content: GameItemContent[] = [];
 		const seen = new Set<string>();
+		const wordsByThai = this.wordsByThai;
 
 		for (const card of this.cards.findAll("vocab")) {
 			if (!(card instanceof VocabCard)) continue;
@@ -65,7 +67,7 @@ export class WordGameItemSource implements GameItemSource {
 			const thai = thaiWordFromCardId(card.id);
 			if (!thai || seen.has(thai)) continue;
 
-			const entry = this.wordsByThai.get(thai);
+			const entry = wordsByThai.get(thai);
 			if (!entry) continue;
 			seen.add(thai);
 

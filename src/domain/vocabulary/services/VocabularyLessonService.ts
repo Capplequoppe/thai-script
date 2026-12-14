@@ -157,7 +157,9 @@ export class VocabularyService {
 
 		// 1. Find the first unlearned word by rank across ALL vocabulary
 		const sortedAll = [...this.vocabulary]
-			.filter((e) => e.rank != null)
+			// A word the learner wrote in is introduced by its rank like any
+			// other, but must never hold the window in place while it waits.
+			.filter((e) => e.rank != null && e.source !== "custom")
 			.sort((a, b) => a.rank! - b.rank!);
 
 		const firstUnlearned = sortedAll.find((e) => !learnedThaiWords.has(e.thai));
