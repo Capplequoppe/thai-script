@@ -1,12 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 import { Button } from "@/presentation/components/ui/button";
+import { TONE_ORDER } from "../../../domain/shared/choiceOrder";
 import { toneExplanationsForCard } from "../../../domain/vocabulary/services/toneCardExplanations";
 import type { ToneExplanation } from "../../../domain/vocabulary/services/toneExplanation";
 import type { VocabularyCard } from "../../../domain/vocabulary/types";
 import { useResetOnCardChange } from "../../hooks/useResetOnCardChange";
 import { MyMnemonicNote } from "./ItemTools";
 
-const TONES = ["mid", "low", "high", "falling", "rising"] as const;
+const TONES = TONE_ORDER;
 type Tone = (typeof TONES)[number];
 
 interface ToneQuizProps {

@@ -2,9 +2,11 @@ import {
 	useCallback,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useRef,
 	useState,
 } from "react";
+import { orderChoices } from "../../../domain/shared/choiceOrder";
 import { useResetOnCardChange } from "../../hooks/useResetOnCardChange";
 import { classColor } from "../../utils/consonantClassColor";
 import { PlayAudioButton } from "../atoms/PlayAudioButton";
@@ -109,7 +111,9 @@ export function MultipleChoice({
 					| null
 					| undefined)
 			: null;
-	const hasLongChoice = card.choices.some((c) => c.length > 6);
+	// Classes and tones in their natural order; other answers as generated.
+	const choices = useMemo(() => orderChoices(card.choices), [card.choices]);
+	const hasLongChoice = choices.some((c) => c.length > 6);
 
 	// Answered state is cleared during render, not in an effect: an effect runs
 	// after paint, and iOS Safari then shows a frame of the new card already
@@ -140,14 +144,14 @@ export function MultipleChoice({
 		const handler = (e: KeyboardEvent) => {
 			if (revealed) return;
 			const idx = parseInt(e.key, 10) - 1;
-			const choice = card.choices[idx];
-			if (idx >= 0 && idx < card.choices.length && choice !== undefined) {
+			const choice = choices[idx];
+			if (idx >= 0 && idx < choices.length && choice !== undefined) {
 				handleSelect(choice);
 			}
 		};
 		window.addEventListener("keydown", handler);
 		return () => window.removeEventListener("keydown", handler);
-	}, [card.choices, handleSelect, revealed]);
+	}, [choices, handleSelect, revealed]);
 
 	return (
 		<div className="space-y-6">
@@ -217,7 +221,7 @@ export function MultipleChoice({
 			<div
 				className={`grid gap-3 ${hasLongChoice ? "grid-cols-1" : "grid-cols-2"}`}
 			>
-				{card.choices.map((choice, idx) => (
+				{choices.map((choice, idx) => (
 					<AnswerOptionButton
 						key={choice}
 						choice={choice}

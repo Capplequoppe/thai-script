@@ -1,4 +1,5 @@
 import type { ThaiSymbolClass } from "../../script/data/symbols";
+import { CLASS_ORDER } from "../../shared/choiceOrder";
 import type { VocabEntry } from "../types";
 import {
 	MARK_LABEL,
@@ -18,8 +19,8 @@ import { toneSyllableInfosOf } from "./toneSyllables";
  */
 export type ToneRuleAxis = "mark" | "shape";
 
-/** The three classes, in the order the lessons introduce them. */
-export const CLASS_OPTIONS = ["mid", "high", "low"] as const;
+/** The three classes, lowest first. */
+export const CLASS_OPTIONS = CLASS_ORDER;
 
 /** The three shapes a learner has to tell apart to read an unmarked syllable. */
 export const SHAPE_OPTIONS = ["live", "dead-short", "dead-long"] as const;
