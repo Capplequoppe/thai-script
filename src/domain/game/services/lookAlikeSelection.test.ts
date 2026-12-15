@@ -87,6 +87,24 @@ describe("selectLookAlikeRound", () => {
 		).toEqual([]);
 	});
 
+	it("only asks for matching when there are three or more options", () => {
+		const seen = new Set<string>();
+		for (let i = 0; i < 40; i++) {
+			for (const item of selectLookAlikeRound(words, 99)) {
+				if (item.challengeDirection === "matchMeanings") {
+					expect(item.options.length).toBeGreaterThanOrEqual(3);
+				}
+				seen.add(item.challengeDirection);
+			}
+		}
+		expect(seen).toContain("matchMeanings");
+		for (let i = 0; i < 20; i++) {
+			for (const item of selectLookAlikeRound([ENTER, RICE], 9)) {
+				expect(item.challengeDirection).not.toBe("matchMeanings");
+			}
+		}
+	});
+
 	it("honours the requested count", () => {
 		expect(selectLookAlikeRound(words, 2)).toHaveLength(2);
 	});

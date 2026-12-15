@@ -94,8 +94,14 @@ export type MinimalPairChallengeDirection =
  * look-alikes. `audioToThai` — hear the word, pick it out of them. Both put
  * the look-alike Thai words side by side, which is the point of the mode;
  * `audioToThai` is only asked of a word that has a recording.
+ * `matchMeanings` shows all the options at once and the learner pairs each
+ * with its meaning — by sound when every option has a recording, otherwise
+ * by its Thai spelling. It needs at least three options.
  */
-export type LookAlikeChallengeDirection = "meaningToThai" | "audioToThai";
+export type LookAlikeChallengeDirection =
+	| "meaningToThai"
+	| "audioToThai"
+	| "matchMeanings";
 
 export type GameChallengeDirection =
 	| SymbolChallengeDirection

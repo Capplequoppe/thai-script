@@ -58,9 +58,10 @@ function candidatesOf(words: readonly LookAlikeWord[]): Candidate[] {
 
 function ask(candidate: Candidate, rng: RandomSource): LookAlikeGameItem {
 	const { target } = candidate;
-	const directions: LookAlikeChallengeDirection[] = target.audioUrl
-		? ["meaningToThai", "audioToThai"]
-		: ["meaningToThai"];
+	const options = optionsFor(candidate, rng);
+	const directions: LookAlikeChallengeDirection[] = ["meaningToThai"];
+	if (target.audioUrl) directions.push("audioToThai");
+	if (options.length >= 3) directions.push("matchMeanings");
 	const direction = sampleWithoutReplacement(directions, 1, {
 		rng,
 	})[0] as LookAlikeChallengeDirection;
@@ -72,7 +73,7 @@ function ask(candidate: Candidate, rng: RandomSource): LookAlikeGameItem {
 		romanization: target.romanization,
 		englishMeaning: target.englishMeaning,
 		audioUrl: target.audioUrl,
-		options: optionsFor(candidate, rng),
+		options,
 	};
 }
 

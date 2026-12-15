@@ -14,6 +14,7 @@ import { SectionHeader } from "../components/atoms/SectionHeader";
 import { GameHistoryList } from "../components/molecules/GameHistoryList";
 import { GameRoundSummary } from "../components/organisms/GameRoundSummary";
 import { LookAlikeChallenge } from "../components/organisms/LookAlikeChallenge";
+import { LookAlikeMatchChallenge } from "../components/organisms/LookAlikeMatchChallenge";
 import { MinimalPairChallenge } from "../components/organisms/MinimalPairChallenge";
 import { SentenceCompositionChallenge } from "../components/organisms/SentenceCompositionChallenge";
 import { SentenceListeningChallenge } from "../components/organisms/SentenceListeningChallenge";
@@ -260,7 +261,11 @@ function renderChallenge(
 		case "minimalPair":
 			return <MinimalPairChallenge item={item} onRate={onRate} />;
 		case "lookAlike":
-			return <LookAlikeChallenge item={item} onRate={onRate} />;
+			return item.challengeDirection === "matchMeanings" ? (
+				<LookAlikeMatchChallenge item={item} onRate={onRate} />
+			) : (
+				<LookAlikeChallenge item={item} onRate={onRate} />
+			);
 		default: {
 			const _never: never = item;
 			throw new Error(`unhandled game item: ${JSON.stringify(_never)}`);
