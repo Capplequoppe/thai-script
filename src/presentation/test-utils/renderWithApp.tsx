@@ -48,6 +48,7 @@ import type {
 } from "../../domain/conversation/types";
 import type { GameHistoryRepository } from "../../domain/game/ports/GameHistoryRepository";
 import { GameItemSelectionService } from "../../domain/game/services/GameItemSelectionService";
+import { LookAlikeGameItemSource } from "../../domain/game/services/LookAlikeGameItemSource";
 import { MinimalPairGameItemSource } from "../../domain/game/services/MinimalPairGameItemSource";
 import { SentenceGameItemSource } from "../../domain/game/services/SentenceGameItemSource";
 import { SymbolGameItemSource } from "../../domain/game/services/SymbolGameItemSource";
@@ -723,6 +724,10 @@ class FixedRoundGame extends PlayGameUseCase {
 		return this.fixedRound(count);
 	}
 
+	override startLookAlikeRound(count: number): GameItem[] {
+		return this.fixedRound(count);
+	}
+
 	private fixedRound(count: number): GameItem[] {
 		return this.fixedItems.slice(
 			0,
@@ -941,6 +946,7 @@ export function makeAppValue(options: MakeAppValueOptions = {}): AppHarness {
 			allVocabulary,
 			toneMinimalPairData as ToneMinimalPairGroup[],
 		),
+		new LookAlikeGameItemSource(cardRepo, allVocabulary),
 	);
 
 	const value: AppContextValue = {

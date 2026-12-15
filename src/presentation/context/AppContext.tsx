@@ -13,6 +13,7 @@ import { PlayGameUseCase } from "../../application/use-cases/PlayGameUseCase";
 import { QueryDashboardUseCase } from "../../application/use-cases/QueryDashboardUseCase";
 import { StartLessonUseCase } from "../../application/use-cases/StartLessonUseCase";
 import { GameItemSelectionService } from "../../domain/game/services/GameItemSelectionService";
+import { LookAlikeGameItemSource } from "../../domain/game/services/LookAlikeGameItemSource";
 import { MinimalPairGameItemSource } from "../../domain/game/services/MinimalPairGameItemSource";
 import { SentenceGameItemSource } from "../../domain/game/services/SentenceGameItemSource";
 import { SymbolGameItemSource } from "../../domain/game/services/SymbolGameItemSource";
@@ -197,6 +198,8 @@ const gameUseCase = new PlayGameUseCase(
 		allVocabulary,
 		toneMinimalPairData as ToneMinimalPairGroup[],
 	),
+	// Look-alikes are computed at runtime from the learned words' romanization.
+	new LookAlikeGameItemSource(cardRepo, allVocabulary),
 );
 
 export interface AppContextValue {

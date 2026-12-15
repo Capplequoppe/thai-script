@@ -13,6 +13,7 @@ import type { RecallRating } from "../../domain/shared/types";
 import { SectionHeader } from "../components/atoms/SectionHeader";
 import { GameHistoryList } from "../components/molecules/GameHistoryList";
 import { GameRoundSummary } from "../components/organisms/GameRoundSummary";
+import { LookAlikeChallenge } from "../components/organisms/LookAlikeChallenge";
 import { MinimalPairChallenge } from "../components/organisms/MinimalPairChallenge";
 import { SentenceCompositionChallenge } from "../components/organisms/SentenceCompositionChallenge";
 import { SentenceListeningChallenge } from "../components/organisms/SentenceListeningChallenge";
@@ -38,18 +39,20 @@ type GamePhase = "setup" | "playing" | "summary";
  * over which learned words are indistinguishable except by tone — not a
  * `GameCardPool` partition (see CONTEXT.md).
  */
-type GameMode = "practice" | "composition" | "minimalPair";
+type GameMode = "practice" | "composition" | "minimalPair" | "lookAlike";
 
 const ALL_MODES: readonly GameMode[] = [
 	"practice",
 	"composition",
 	"minimalPair",
+	"lookAlike",
 ];
 
 const MODE_LABELS: Record<GameMode, string> = {
 	practice: "Practice",
 	composition: "Sentence Composition",
 	minimalPair: "Tone Pairs",
+	lookAlike: "Look-alikes",
 };
 
 /**
@@ -121,6 +124,9 @@ const NO_COMPOSITION_ELIGIBLE_MESSAGE =
 const NO_MINIMAL_PAIR_ELIGIBLE_MESSAGE =
 	"No sound-alike words to tell apart yet — this unlocks once you've learned two or more words that differ only by tone, and at least one of them has a recording.";
 
+const NO_LOOK_ALIKE_ELIGIBLE_MESSAGE =
+	"No look-alike words yet — this unlocks once you've learned two or more words that sound or look similar, like เข้า and ข้าว.";
+
 /**
  * The one name this toggle goes by, everywhere. Never "Prioritize tone
  * identification" (see CONTEXT.md): this control *includes* items, it does
@@ -187,6 +193,11 @@ function countEligibleMinimalPairItems(game: PlayGameUseCase): number {
 	return game.startMinimalPairRound(Number.MAX_SAFE_INTEGER).length;
 }
 
+/** Look-alikes' count: one question per learned word that has a look-alike. */
+function countEligibleLookAlikeItems(game: PlayGameUseCase): number {
+	return game.startLookAlikeRound(Number.MAX_SAFE_INTEGER).length;
+}
+
 /**
  * The one place a `GameItem`'s union tag is inspected: each organism
  * receives a single-kind, single-direction prop and never narrows the union
@@ -248,6 +259,8 @@ function renderChallenge(
 			return <SentenceCompositionChallenge item={item} onRate={onRate} />;
 		case "minimalPair":
 			return <MinimalPairChallenge item={item} onRate={onRate} />;
+		case "lookAlike":
+			return <LookAlikeChallenge item={item} onRate={onRate} />;
 		default: {
 			const _never: never = item;
 			throw new Error(`unhandled game item: ${JSON.stringify(_never)}`);
@@ -307,6 +320,7 @@ export function GamePage() {
 		if (phase !== "setup") return 0;
 		if (mode === "composition") return countEligibleCompositionItems(game);
 		if (mode === "minimalPair") return countEligibleMinimalPairItems(game);
+		if (mode === "lookAlike") return countEligibleLookAlikeItems(game);
 		return countEligibleItems(
 			game,
 			pools,
@@ -367,7 +381,9 @@ export function GamePage() {
 				? null
 				: mode === "composition"
 					? NO_COMPOSITION_ELIGIBLE_MESSAGE
-					: NO_MINIMAL_PAIR_ELIGIBLE_MESSAGE;
+					: mode === "lookAlike"
+						? NO_LOOK_ALIKE_ELIGIBLE_MESSAGE
+						: NO_MINIMAL_PAIR_ELIGIBLE_MESSAGE;
 
 	const handleStart = useCallback(() => {
 		const roundItems =
@@ -375,13 +391,15 @@ export function GamePage() {
 				? game.startCompositionRound(parsedCount)
 				: mode === "minimalPair"
 					? game.startMinimalPairRound(parsedCount)
-					: game.startRound({
-							pools,
-							itemCount: parsedCount,
-							prioritizeWeakItems,
-							inputMode,
-							includeTonePractice,
-						});
+					: mode === "lookAlike"
+						? game.startLookAlikeRound(parsedCount)
+						: game.startRound({
+								pools,
+								itemCount: parsedCount,
+								prioritizeWeakItems,
+								inputMode,
+								includeTonePractice,
+							});
 		if (roundItems.length === 0) return;
 		setItems(roundItems);
 		setRatings([]);
@@ -427,7 +445,9 @@ export function GamePage() {
 					? { kind: "composition", itemCount: items.length }
 					: mode === "minimalPair"
 						? { kind: "minimalPair", itemCount: items.length }
-						: { kind: "practice", pools, itemCount: items.length },
+						: mode === "lookAlike"
+							? { kind: "lookAlike", itemCount: items.length }
+							: { kind: "practice", pools, itemCount: items.length },
 				roundSummary,
 			);
 			setSummary(roundSummary);

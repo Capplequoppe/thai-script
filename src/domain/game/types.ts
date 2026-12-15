@@ -89,13 +89,22 @@ export type MinimalPairChallengeDirection =
 	| "audioFromMeaning"
 	| "audioFromTone";
 
+/**
+ * `meaningToThai` — read the English, pick the Thai word out of its
+ * look-alikes. `audioToThai` — hear the word, pick it out of them. Both put
+ * the look-alike Thai words side by side, which is the point of the mode;
+ * `audioToThai` is only asked of a word that has a recording.
+ */
+export type LookAlikeChallengeDirection = "meaningToThai" | "audioToThai";
+
 export type GameChallengeDirection =
 	| SymbolChallengeDirection
 	| WordChallengeDirection
 	| SentenceChallengeDirection
 	| ToneChallengeDirection
 	| CompositionChallengeDirection
-	| MinimalPairChallengeDirection;
+	| MinimalPairChallengeDirection
+	| LookAlikeChallengeDirection;
 
 /**
  * Content for one symbol, sourced from `script/data/symbols.ts` — never
@@ -262,6 +271,43 @@ export interface MinimalPairItemContent {
 	readonly options: readonly MinimalPairOption[];
 }
 
+/**
+ * One word of a look-alike question. `romanization` is shown only after the
+ * answer, since the spelling in Latin letters is exactly what makes the
+ * words hard to tell apart by ear.
+ */
+export interface LookAlikeOption {
+	readonly thaiWord: string;
+	readonly romanization: string;
+	readonly englishMeaning: string;
+	readonly audioUrl?: string;
+}
+
+/**
+ * Content for one look-alike question: a learned word and up to three
+ * others the learner has learned whose romanization is close to its own
+ * (เข้า / ข้าว, ขึ้น / คุณ / คน). `options` holds the target among its
+ * distractors, already shuffled. The options are pairwise distinct in Thai
+ * spelling *and* English meaning, so grading is always
+ * `option.thaiWord === item.thaiWord`.
+ *
+ * Not part of `GameItemContent`, for the reason `MinimalPairItemContent`
+ * is not: it is built from a set of words at once, never from one pool's
+ * cards.
+ */
+export interface LookAlikeItemContent {
+	readonly kind: "lookAlike";
+	readonly thaiWord: string;
+	readonly romanization: string;
+	readonly englishMeaning: string;
+	readonly audioUrl?: string;
+	readonly options: readonly LookAlikeOption[];
+}
+
+export type LookAlikeGameItem = LookAlikeItemContent & {
+	readonly challengeDirection: LookAlikeChallengeDirection;
+};
+
 export type SymbolGameItem = SymbolItemContent & {
 	readonly challengeDirection: SymbolChallengeDirection;
 };
@@ -326,7 +372,8 @@ export type SourcedGameItem =
 export type GameItem =
 	| SourcedGameItem
 	| CompositionGameItem
-	| MinimalPairGameItem;
+	| MinimalPairGameItem
+	| LookAlikeGameItem;
 
 /** Supplies the eligible content for exactly one pool. */
 export interface GameItemSource {
@@ -408,6 +455,11 @@ export interface MinimalPairHistoryEntry extends GameHistoryEntryBase {
 	readonly kind: "minimalPair";
 }
 
+/** One finished look-alike round; like tone pairs, it carries no `pools`. */
+export interface LookAlikeHistoryEntry extends GameHistoryEntryBase {
+	readonly kind: "lookAlike";
+}
+
 /**
  * A discriminated union on `kind`, and `kind` is **required** on every
  * variant. Entries persisted before this field existed are normalized to
@@ -421,7 +473,8 @@ export interface MinimalPairHistoryEntry extends GameHistoryEntryBase {
 export type GameHistoryEntry =
 	| PracticeHistoryEntry
 	| CompositionHistoryEntry
-	| MinimalPairHistoryEntry;
+	| MinimalPairHistoryEntry
+	| LookAlikeHistoryEntry;
 
 /**
  * What a caller hands `PlayGameUseCase.saveHistory`: the round-shaped half
@@ -434,4 +487,5 @@ export type GameHistoryEntry =
 export type PlayedRound =
 	| Omit<PracticeHistoryEntry, "id" | "playedAt" | "summary">
 	| Omit<CompositionHistoryEntry, "id" | "playedAt" | "summary">
-	| Omit<MinimalPairHistoryEntry, "id" | "playedAt" | "summary">;
+	| Omit<MinimalPairHistoryEntry, "id" | "playedAt" | "summary">
+	| Omit<LookAlikeHistoryEntry, "id" | "playedAt" | "summary">;

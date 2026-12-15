@@ -4,6 +4,8 @@ import type {
 } from "../../domain/game/ports/GameHistoryRepository";
 import { selectCompositionRound } from "../../domain/game/services/compositionSelection";
 import type { GameItemSelectionService } from "../../domain/game/services/GameItemSelectionService";
+import type { LookAlikeGameItemSource } from "../../domain/game/services/LookAlikeGameItemSource";
+import { selectLookAlikeRound } from "../../domain/game/services/lookAlikeSelection";
 import type { MinimalPairGameItemSource } from "../../domain/game/services/MinimalPairGameItemSource";
 import { selectMinimalPairRound } from "../../domain/game/services/minimalPairSelection";
 import type {
@@ -62,6 +64,8 @@ function itemKeyOf(item: GameItem): string {
 			return `composition:${item.grammarId}`;
 		case "minimalPair":
 			return `minimalPair:${item.thaiWord}`;
+		case "lookAlike":
+			return `lookAlike:${item.thaiWord}`;
 		default: {
 			const _never: never = item;
 			throw new Error(`unhandled game item: ${JSON.stringify(_never)}`);
@@ -115,6 +119,12 @@ export class PlayGameUseCase {
 		private readonly historyRepository: GameHistoryRepository,
 		private readonly unlockedGrammarPoints: () => readonly GrammarEntry[],
 		private readonly minimalPairSource: MinimalPairGameItemSource,
+		/**
+		 * Optional only so the many test constructions need not each build
+		 * one; the two real wiring sites (`AppContext`, the full test
+		 * harness) pass it, and omitting it just means no look-alike round.
+		 */
+		private readonly lookAlikeSource?: LookAlikeGameItemSource,
 	) {}
 
 	startRound(config: GameRoundConfig, rng?: RandomSource): GameItem[] {
@@ -147,6 +157,20 @@ export class PlayGameUseCase {
 	startMinimalPairRound(count: number, rng?: RandomSource): GameItem[] {
 		return selectMinimalPairRound(
 			this.minimalPairSource.eligibleGroups(),
+			count,
+			rng,
+		);
+	}
+
+	/**
+	 * A look-alike round: learned words whose romanization is close to
+	 * another learned word's, shown side by side. Like the other two special
+	 * modes it has no pools, input mode or weak-item weighting, and it only
+	 * reads — never writes — the learner's cards.
+	 */
+	startLookAlikeRound(count: number, rng?: RandomSource): GameItem[] {
+		return selectLookAlikeRound(
+			this.lookAlikeSource?.learnedWords() ?? [],
 			count,
 			rng,
 		);

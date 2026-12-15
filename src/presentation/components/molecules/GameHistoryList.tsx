@@ -49,6 +49,7 @@ function poolsLabel(pools: readonly GameCardPool[] | undefined): string {
 function entryLabel(entry: GameHistoryEntry): string {
 	if (entry.kind === "composition") return "Sentence Composition";
 	if (entry.kind === "minimalPair") return "Tone Pairs";
+	if (entry.kind === "lookAlike") return "Look-alikes";
 	return poolsLabel(entry.pools);
 }
 

@@ -75,6 +75,7 @@ const GAME_HISTORY_KIND_ALLOWLIST: Record<GameHistoryEntry["kind"], boolean> = {
 	practice: true,
 	composition: false,
 	minimalPair: false,
+	lookAlike: false,
 };
 
 const GAME_HISTORY_KINDS: ReadonlySet<string> = new Set(
