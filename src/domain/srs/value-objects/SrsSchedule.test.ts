@@ -84,32 +84,23 @@ describe("SrsSchedule.applyReview - Learning Phase", () => {
 		expect(card.interval).toBe(2880);
 	});
 
-	it("Easy skips steps: 0->2", () => {
-		const card = makeLearningSchedule(0);
-		const result = card.applyReview(RecallRating.EASY, NOW);
-		expect(result.learningStep).toBe(2);
-		expect(result.interval).toBe(60);
+	it("Easy leaves the ladder altogether: graduates at a week from any step", () => {
+		for (const step of [0, 1, 2, 3]) {
+			const result = makeLearningSchedule(step).applyReview(
+				RecallRating.EASY,
+				NOW,
+			);
+			expect(result.learningStep).toBeNull();
+			expect(result.interval).toBe(10080);
+			expect(result.nextReviewDate).toBe(addMinutes(NOW, 10080));
+		}
 	});
 
-	it("Easy skips steps: 3->graduated", () => {
-		const card = makeLearningSchedule(3);
-		const result = card.applyReview(RecallRating.EASY, NOW);
-		expect(result.learningStep).toBeNull();
-		expect(result.interval).toBe(2880);
-	});
-
-	it("Easy skips steps: 2->graduated", () => {
-		const card = makeLearningSchedule(2);
-		const result = card.applyReview(RecallRating.EASY, NOW);
-		expect(result.learningStep).toBeNull();
-		expect(result.interval).toBe(2880);
-	});
-
-	it("Hard repeats current step with same interval", () => {
+	it("Hard moves on to the next step like any correct answer", () => {
 		const card = makeLearningSchedule(2);
 		const result = card.applyReview(RecallRating.HARD, NOW);
-		expect(result.learningStep).toBe(2);
-		expect(result.interval).toBe(60);
+		expect(result.learningStep).toBe(3);
+		expect(result.interval).toBe(480);
 	});
 
 	it("Again resets to step 0 with interval 0", () => {
@@ -159,40 +150,59 @@ describe("SrsSchedule.applyReview - Learning Phase", () => {
 });
 
 describe("SrsSchedule.applyReview - Graduated Phase", () => {
-	it("Good multiplies interval by ease factor and boosts ease by 0.05", () => {
+	// The ratings say when the review landed: Hard is "right on time" (normal
+	// growth), Good "too early" (more), Easy "far too early" (a lot more).
+	it("Hard is normal progression: interval times ease, ease unchanged", () => {
+		const card = makeGraduatedSchedule({ interval: 4320, easeFactor: 2.0 });
+		const result = card.applyReview(RecallRating.HARD, NOW);
+		expect(result.interval).toBe(4320 * 2);
+		expect(result.easeFactor.value).toBe(2.0);
+		expect(result.learningStep).toBeNull();
+		expect(result.lapseCount).toBe(0);
+	});
+
+	it("Good grows 1.5x past normal and boosts ease by 0.1", () => {
 		const card = makeGraduatedSchedule({ interval: 4320, easeFactor: 2.0 });
 		const result = card.applyReview(RecallRating.GOOD, NOW);
-		expect(result.interval).toBe(Math.round(4320 * 2.0));
-		expect(result.easeFactor.value).toBe(2.05);
+		expect(result.interval).toBe(Math.round(4320 * 2.0 * 1.5));
+		expect(result.easeFactor.value).toBe(2.1);
 		expect(result.learningStep).toBeNull();
 	});
 
-	it("Easy increases ease factor and applies 1.3x bonus", () => {
+	it("Easy grows 3x past normal and boosts ease by 0.2", () => {
 		const card = makeGraduatedSchedule({ interval: 4320, easeFactor: 2.0 });
 		const result = card.applyReview(RecallRating.EASY, NOW);
-		expect(result.interval).toBe(Math.round(4320 * 2.0 * 1.3));
-		expect(result.easeFactor.value).toBe(2.15);
+		expect(result.interval).toBe(Math.round(4320 * 2.0 * 3));
+		expect(result.easeFactor.value).toBe(2.2);
 		expect(result.learningStep).toBeNull();
 	});
 
-	it("Hard halves interval (min 1440) and decreases ease", () => {
-		const card = makeGraduatedSchedule({ interval: 4320, easeFactor: 2.0 });
-		const result = card.applyReview(RecallRating.HARD, NOW);
-		expect(result.interval).toBe(Math.max(1440, Math.round(4320 / 2)));
-		expect(result.easeFactor.value).toBe(1.85);
-		expect(result.learningStep).toBeNull();
+	it("the further early, the further out: Hard < Good < Easy", () => {
+		const card = makeGraduatedSchedule({ interval: 4320, easeFactor: 2.5 });
+		const [hard, good, easy] = [
+			RecallRating.HARD,
+			RecallRating.GOOD,
+			RecallRating.EASY,
+		].map((rating) => card.applyReview(rating, NOW).interval);
+		expect(hard).toBeLessThan(good);
+		expect(good).toBeLessThan(easy);
 	});
 
-	it("Hard interval floors at 1440 minutes", () => {
-		const card = makeGraduatedSchedule({ interval: 2000, easeFactor: 2.0 });
-		const result = card.applyReview(RecallRating.HARD, NOW);
-		expect(result.interval).toBe(1440);
+	it("an answer never shortens the interval unless it was wrong", () => {
+		const card = makeGraduatedSchedule({ interval: 60480, easeFactor: 1.3 });
+		for (const rating of [
+			RecallRating.HARD,
+			RecallRating.GOOD,
+			RecallRating.EASY,
+		]) {
+			expect(card.applyReview(rating, NOW).interval).toBeGreaterThan(60480);
+		}
 	});
 
 	// A lapse on an already-graduated card stays graduated (no multi-step
 	// relearning ladder to climb back out of) — it just gets a short,
 	// fixed recovery interval. One correct answer next time is enough.
-	it("Wrong stays graduated with the fixed recovery interval, ease drops by 0.2", () => {
+	it("Wrong stays graduated with the fixed recovery interval, ease drops by 0.3", () => {
 		const card = makeGraduatedSchedule({ easeFactor: 2.0 });
 		const result = card.applyReview(RecallRating.WRONG, NOW);
 		expect(result.learningStep).toBeNull();
@@ -200,7 +210,7 @@ describe("SrsSchedule.applyReview - Graduated Phase", () => {
 		expect(result.nextReviewDate).toBe(
 			addMinutes(NOW, LAPSE_RECOVERY_INTERVAL_MINUTES),
 		);
-		expect(result.easeFactor.value).toBe(1.8);
+		expect(result.easeFactor.value).toBe(1.7);
 		expect(result.lapseCount).toBe(1);
 	});
 
@@ -249,7 +259,7 @@ describe("SrsSchedule.applyReview - Graduated Phase", () => {
 	it("nextReviewDate offset by interval minutes", () => {
 		const card = makeGraduatedSchedule({ interval: 4320, easeFactor: 2.0 });
 		const result = card.applyReview(RecallRating.GOOD, NOW);
-		const expectedInterval = Math.round(4320 * 2.0);
+		const expectedInterval = Math.round(4320 * 2.0 * 1.5);
 		expect(result.nextReviewDate).toBe(addMinutes(NOW, expectedInterval));
 	});
 
@@ -611,7 +621,9 @@ describe("SrsSchedule.fromDTO with a custom learning ladder", () => {
 		const regrown = lapsed.applyReview(RecallRating.GOOD, NOW);
 		expect(regrown.learningStep).toBeNull();
 		expect(regrown.interval).toBe(
-			Math.round(LAPSE_RECOVERY_INTERVAL_MINUTES * lapsed.easeFactor.value),
+			Math.round(
+				LAPSE_RECOVERY_INTERVAL_MINUTES * lapsed.easeFactor.value * 1.5,
+			),
 		);
 	});
 
@@ -668,7 +680,9 @@ describe("Lapse recovery (graduated cards)", () => {
 		const regrown = lapsed.applyReview(RecallRating.GOOD, NOW);
 		expect(regrown.learningStep).toBeNull();
 		expect(regrown.interval).toBe(
-			Math.round(LAPSE_RECOVERY_INTERVAL_MINUTES * lapsed.easeFactor.value),
+			Math.round(
+				LAPSE_RECOVERY_INTERVAL_MINUTES * lapsed.easeFactor.value * 1.5,
+			),
 		);
 	});
 
@@ -682,7 +696,9 @@ describe("Lapse recovery (graduated cards)", () => {
 		const regrown = lapsed.applyReview(RecallRating.GOOD, NOW);
 		expect(regrown.learningStep).toBeNull();
 		expect(regrown.interval).toBe(
-			Math.round(LAPSE_RECOVERY_INTERVAL_MINUTES * lapsed.easeFactor.value),
+			Math.round(
+				LAPSE_RECOVERY_INTERVAL_MINUTES * lapsed.easeFactor.value * 1.5,
+			),
 		);
 	});
 

@@ -16,13 +16,35 @@ const LEARNING_STEPS_MINUTES = [0, 10, 60, 480] as const;
 const RELEARNING_STEPS_MINUTES = [0, 10, 60] as const;
 export const SENTENCE_LEARNING_STEPS = [0, 10] as const;
 const GRADUATING_INTERVAL_MINUTES = 2880;
+/**
+ * Where an Easy answer on a card still in learning graduates it to: a week,
+ * not the two days of an ordinary graduation. Easy says the card was shown
+ * far too early, so it skips the ladder and most of the early intervals.
+ */
+const EASY_GRADUATING_INTERVAL_MINUTES = 10080;
 const MAX_INTERVAL_MINUTES = 259200;
-const MIN_GRADUATED_INTERVAL_MINUTES = 1440;
+/**
+ * What each answer on an already-graduated card says about *when* the review
+ * landed, and so how far the next one moves — the one rule behind the
+ * multipliers below:
+ *
+ *  - Hard: the answer was reached by straining recall, so the review came
+ *    exactly when it should. Normal progression: the interval grows by the
+ *    ease factor and the ease is left alone.
+ *  - Good: it came too early. Grow further, and nudge the ease up.
+ *  - Easy: it came far too early. Grow a lot, and raise the ease with it.
+ *  - Wrong: it came too late. Back to a short interval and a lower ease, so
+ *    the intervals that follow are shorter too.
+ *  - Again: forgotten. The same, and harder.
+ */
+const GOOD_GROWTH = 1.5;
+const EASY_GROWTH = 3;
+
 /**
  * A lapse (Again/Wrong) on an already-graduated card no longer drops it back
  * into the multi-step relearning ladder — that required 2-3 more correct
  * answers in a row (and a slow-but-correct "Hard" answer didn't even advance
- * the ladder), turning one mistake into many repeated reviews of the same
+ * the ladder, a gap since closed: Hard now moves on like any correct answer), turning one mistake into many repeated reviews of the same
  * item. Instead it stays graduated with a short-but-real interval: one
  * correct answer next time is enough, and normal ease-based growth resumes
  * from there.
@@ -286,14 +308,16 @@ export class SrsSchedule {
 				newStep = Math.max(0, step - 1);
 				break;
 			case 3:
-				newStep = step;
-				break;
 			case 4:
+				// A correct answer is the ordinary next rung, Hard included: a
+				// ladder of minutes and hours has no "too early" to speak of,
+				// and a Hard that held the step sent answered cards straight
+				// back. Only Easy leaves the ladder.
 				newStep = step + 1;
 				break;
 			case 5:
-				newStep = step + 2;
-				break;
+				// Far too early: off the ladder altogether.
+				return this.graduate(now, EASY_GRADUATING_INTERVAL_MINUTES);
 		}
 
 		if (newStep > lastStep) {
@@ -314,13 +338,16 @@ export class SrsSchedule {
 		);
 	}
 
-	private graduate(now: string): SrsSchedule {
+	private graduate(
+		now: string,
+		interval: number = GRADUATING_INTERVAL_MINUTES,
+	): SrsSchedule {
 		return new SrsSchedule(
 			this.easeFactor,
-			GRADUATING_INTERVAL_MINUTES,
+			interval,
 			this.repetitions + 1,
 			null,
-			addMinutesToIso(now, GRADUATING_INTERVAL_MINUTES),
+			addMinutesToIso(now, interval),
 			now,
 			this.lapseCount,
 			this.learningSteps,
@@ -339,26 +366,26 @@ export class SrsSchedule {
 				break;
 			}
 			case 2: {
-				newEf = this.easeFactor.adjust(-0.2);
+				newEf = this.easeFactor.adjust(-0.3);
 				newInterval = LAPSE_RECOVERY_INTERVAL_MINUTES;
 				break;
 			}
 			case 3: {
-				newEf = this.easeFactor.adjust(-0.15);
-				newInterval = Math.max(
-					MIN_GRADUATED_INTERVAL_MINUTES,
-					Math.round(this.interval / 2),
-				);
-				break;
-			}
-			case 4: {
-				newEf = this.easeFactor.adjust(0.05);
 				newInterval = Math.round(this.interval * this.easeFactor.value);
 				break;
 			}
+			case 4: {
+				newEf = this.easeFactor.adjust(0.1);
+				newInterval = Math.round(
+					this.interval * this.easeFactor.value * GOOD_GROWTH,
+				);
+				break;
+			}
 			case 5: {
-				newEf = this.easeFactor.adjust(0.15);
-				newInterval = Math.round(this.interval * this.easeFactor.value * 1.3);
+				newEf = this.easeFactor.adjust(0.2);
+				newInterval = Math.round(
+					this.interval * this.easeFactor.value * EASY_GROWTH,
+				);
 				break;
 			}
 		}
