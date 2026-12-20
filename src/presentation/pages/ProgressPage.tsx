@@ -13,15 +13,86 @@ import { HeatmapWidget } from "../components/organisms/HeatmapWidget";
 import { LessonPath } from "../components/organisms/LessonPath";
 import { Button } from "../components/ui/button";
 import { useApp } from "../hooks/useApp";
+import {
+	isItemDue,
+	representativeStage,
+	useStageGroups,
+} from "../hooks/useStageGroups";
+
+const STAGE_TILES = [
+	{ name: "Apprentice", key: "apprentice", color: "var(--color-apprentice)" },
+	{ name: "Guru", key: "guru", color: "var(--color-guru)" },
+	{ name: "Master", key: "master", color: "var(--color-master)" },
+	{
+		name: "Enlightened",
+		key: "enlightened",
+		color: "var(--color-enlightened)",
+	},
+	{ name: "Burned", key: "burned", color: "var(--color-burned)" },
+] as const;
+
+function StageTile({
+	label,
+	count,
+	color,
+	badge = false,
+	onClick,
+}: {
+	label: string;
+	count: number;
+	color: string;
+	badge?: boolean;
+	onClick: () => void;
+}) {
+	return (
+		<button
+			type="button"
+			onClick={onClick}
+			aria-label={`${label}: ${count} items`}
+			className="text-center"
+		>
+			<Card className="rounded-xl p-3">
+				<div className="text-xl font-bold" style={{ color }}>
+					{count}
+				</div>
+				{badge ? (
+					<Badge style={{ background: color }}>{label}</Badge>
+				) : (
+					<div className="text-xs" style={{ color: "var(--color-text-muted)" }}>
+						{label}
+					</div>
+				)}
+			</Card>
+		</button>
+	);
+}
 
 export function ProgressPage() {
-	const { state, review, dashboard, data, refresh } = useApp();
+	const { state, dashboard, data, refresh } = useApp();
 	const navigate = useNavigate();
 	const [resetOpen, setResetOpen] = useState(false);
 	const completed = new Set(state.completedLessons);
 	const totalCards = Object.keys(state.cards).length;
-	const dueCount = review.getDueCount();
-	const stages = dashboard.getStageCounts("script");
+	const groups = useStageGroups();
+	// Items, not cards, across every pool — the same grouping the lists
+	// behind these tiles use, so a tile's number is the length of its list.
+	const now = Date.now();
+	const stages = {
+		apprentice: 0,
+		guru: 0,
+		master: 0,
+		enlightened: 0,
+		burned: 0,
+	};
+	let dueItems = 0;
+	for (const pool of Object.values(groups)) {
+		for (const item of pool.values()) {
+			const name = representativeStage(item.cards).name.toLowerCase();
+			stages[name as keyof typeof stages] += 1;
+			if (isItemDue(item, now)) dueItems += 1;
+		}
+	}
+	const itemStages = stages;
 	const totalStaged =
 		stages.apprentice +
 		stages.guru +
@@ -45,70 +116,36 @@ export function ProgressPage() {
 		<div className="space-y-8 py-4">
 			<h1 className="text-2xl font-bold">Progress</h1>
 
-			{/* SRS Stage Stats */}
+			{/* SRS Stage Stats — each tile opens the list of its items */}
 			<div className="grid grid-cols-3 gap-3 text-center">
-				<Card className="rounded-xl p-3">
-					<div
-						className="text-xl font-bold"
-						style={{ color: "var(--color-apprentice)" }}
-					>
-						{stages.apprentice}
-					</div>
-					<Badge style={{ background: "var(--color-apprentice)" }}>
-						Apprentice
-					</Badge>
-				</Card>
-				<Card className="rounded-xl p-3">
-					<div
-						className="text-xl font-bold"
-						style={{ color: "var(--color-guru)" }}
-					>
-						{stages.guru}
-					</div>
-					<Badge style={{ background: "var(--color-guru)" }}>Guru</Badge>
-				</Card>
-				<Card className="rounded-xl p-3">
-					<div
-						className="text-xl font-bold"
-						style={{ color: "var(--color-master)" }}
-					>
-						{stages.master}
-					</div>
-					<Badge style={{ background: "var(--color-master)" }}>Master</Badge>
-				</Card>
+				{STAGE_TILES.slice(0, 3).map(({ name, key, color }) => (
+					<StageTile
+						key={name}
+						label={name}
+						count={itemStages[key]}
+						color={color}
+						badge
+						onClick={() => navigate(`/progress/${name}`)}
+					/>
+				))}
 			</div>
 			<div className="grid grid-cols-3 gap-3 text-center">
-				<Card className="rounded-xl p-3">
-					<div
-						className="text-xl font-bold"
-						style={{ color: "var(--color-enlightened)" }}
-					>
-						{stages.enlightened}
-					</div>
-					<Badge style={{ background: "var(--color-enlightened)" }}>
-						Enlightened
-					</Badge>
-				</Card>
-				<Card className="rounded-xl p-3">
-					<div
-						className="text-xl font-bold"
-						style={{ color: "var(--color-burned)" }}
-					>
-						{stages.burned}
-					</div>
-					<Badge style={{ background: "var(--color-burned)" }}>Burned</Badge>
-				</Card>
-				<Card className="rounded-xl p-3">
-					<div
-						className="text-xl font-bold"
-						style={{ color: "var(--color-accent)" }}
-					>
-						{dueCount}
-					</div>
-					<div className="text-xs" style={{ color: "var(--color-text-muted)" }}>
-						Due
-					</div>
-				</Card>
+				{STAGE_TILES.slice(3).map(({ name, key, color }) => (
+					<StageTile
+						key={name}
+						label={name}
+						count={itemStages[key]}
+						color={color}
+						badge
+						onClick={() => navigate(`/progress/${name}`)}
+					/>
+				))}
+				<StageTile
+					label="Due"
+					count={dueItems}
+					color="var(--color-accent)"
+					onClick={() => navigate("/progress/Due")}
+				/>
 			</div>
 
 			{/* 5-segment mastery bar */}

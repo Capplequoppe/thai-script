@@ -118,4 +118,34 @@ describe("ManageItemsUseCase", () => {
 			expect(savedCard.stage).toBe(SrsStage.BURNED);
 		});
 	});
+
+	describe("overrideCardsStage", () => {
+		it("moves every named card in one save and leaves the rest alone", () => {
+			const a = makeScriptCard("a");
+			const b = makeScriptCard("b");
+			const other = makeScriptCard("other");
+			const v = makeVocabCard("v");
+			mockCardRepo.findAll.mockImplementation((pool: string) =>
+				pool === "script" ? [a, b, other] : pool === "vocab" ? [v] : [],
+			);
+
+			useCase.overrideCardsStage(
+				[
+					{ id: "a", pool: "script" },
+					{ id: "b", pool: "script" },
+					{ id: "v", pool: "vocab" },
+					{ id: "missing", pool: "script" },
+				],
+				SrsStage.BURNED,
+			);
+
+			expect(mockCardRepo.save).not.toHaveBeenCalled();
+			expect(mockCardRepo.saveAll).toHaveBeenCalledTimes(1);
+			const saved = mockCardRepo.saveAll.mock.calls[0][0] as { id: string }[];
+			expect(saved.map((c) => c.id).sort()).toEqual(["a", "b", "v"]);
+			expect(a.stage).toBe(SrsStage.BURNED);
+			expect(v.stage).toBe(SrsStage.BURNED);
+			expect(other.stage).not.toBe(SrsStage.BURNED);
+		});
+	});
 });
